@@ -32,7 +32,7 @@ import { environment } from '../../../environments/environment';
           <a class="boton boton--fuerte" routerLink="/plan">Ir a mi plan de hoy</a>
           @if (sesion.rol() === 'administrador') {
             <a class="boton" routerLink="/admin/parametros">Parámetros del sistema</a>
-            <a class="boton" routerLink="/admin/unidades">Gestión de Unidades</a>
+            <a class="boton" routerLink="/admin/rutas">Gestión de Rutas</a>
 
             <button class="boton" type="button" (click)="exportar()">Exportar indicadores (CSV)</button>
             @if (avisoExportacion()) {
