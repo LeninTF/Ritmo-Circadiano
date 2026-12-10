@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRouteSnapshot, Router, RouterStateSnapshot, UrlTree } from '@angular/router';
 import { provideRouter } from '@angular/router';
-import { autenticadoGuard, rolGuard } from './auth.guards';
+import { autenticadoGuard, rolGuard, rolMatchGuard } from './auth.guards';
 import { consentimientoGuard, FlujoRegistroService } from './flujo-registro.service';
 import { SesionService } from './sesion.service';
 import { crearJwtPrueba } from './token-prueba';
@@ -60,6 +60,15 @@ describe('guards de identidad', () => {
     expect(router.serializeUrl(ejecutar(rolGuard('trabajador')) as UrlTree)).toBe('/plataforma');
     expect(router.serializeUrl(ejecutar(rolGuard('administrador')) as UrlTree)).toBe('/plataforma');
     expect(router.serializeUrl(ejecutar(rolGuard('jefe_operaciones')) as UrlTree)).toBe('/plataforma');
+  });
+
+  it('rolMatchGuard (canMatch): rrhh solo coincide con su ruta; sin sesion no coincide', () => {
+    const coincide = (g: ReturnType<typeof rolMatchGuard>) =>
+      TestBed.runInInjectionContext(() => g({} as never, [], {} as never));
+    expect(coincide(rolMatchGuard('rrhh'))).toBe(false);
+    entrar('rrhh');
+    expect(coincide(rolMatchGuard('rrhh'))).toBe(true);
+    expect(coincide(rolMatchGuard('despachador', 'trabajador'))).toBe(false);
   });
 
   it('consentimientoGuard exige haber aceptado', () => {
