@@ -6,6 +6,7 @@ import type { CrearAptitudResponse } from '@circadiano/contracts';
 import type { TurnoLaboral } from '@circadiano/domain';
 import { environment } from '../../../environments/environment';
 import { AptitudComponent } from './aptitud.component';
+import { OutboxService } from '../../core/offline/outbox.service';
 
 const HORA_MS = 60 * 60 * 1000;
 const URL_TURNOS = `${environment.apiUrl}/operaciones/turnos/me`;
@@ -28,6 +29,10 @@ const turno = (id: string, horas: number): TurnoLaboral => {
     creadoEn: inicio.toISOString(),
     actualizadoEn: inicio.toISOString(),
   };
+};
+
+const mockOutboxService = {
+  enqueue: jest.fn().mockResolvedValue(undefined),
 };
 
 describe('AptitudComponent (RF12, CP-12)', () => {
@@ -56,11 +61,17 @@ describe('AptitudComponent (RF12, CP-12)', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [AptitudComponent],
-      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideRouter([]),
+        { provide: OutboxService, useValue: mockOutboxService },
+      ],
     });
     http = TestBed.inject(HttpTestingController);
     fixture = TestBed.createComponent(AptitudComponent);
     fixture.detectChanges();
+    jest.clearAllMocks();
   });
 
   afterEach(() => http.verify());
@@ -85,7 +96,9 @@ describe('AptitudComponent (RF12, CP-12)', () => {
     boton('Ver resultado').click();
     const post = http.expectOne(`${environment.apiUrl}/aptitud/t-1`);
     expect(post.request.method).toBe('POST');
-    expect(post.request.body).toEqual({ somnolencia: 2, compartido: false });
+    // Verificar que el payload incluye capturadoEn
+    expect(post.request.body).toEqual(expect.objectContaining({ somnolencia: 2, compartido: false }));
+    expect(post.request.body.capturadoEn).toBeDefined();
     const respuesta: CrearAptitudResponse = { color: 'ambar', horasSueno24h: 6.3, motivos: ['sueno_intermedio'] };
     post.flush(respuesta);
     await estabilizar();

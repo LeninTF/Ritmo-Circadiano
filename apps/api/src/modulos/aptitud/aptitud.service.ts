@@ -1,5 +1,5 @@
 import { BadRequestException, ForbiddenException, Injectable } from '@nestjs/common';
-import type { ConsultarDespachoResponse, CrearAptitudResponse } from '@circadiano/contracts';
+import type { ConsultarDespachoResponse, CrearAptitudResponse, EvaluacionDespacho } from '@circadiano/contracts';
 import { calcularAptitudPresalida, colorDivulgableAlDespachador } from '@circadiano/domain';
 import { PrismaService } from '../../prisma/prisma.service';
 import { OperacionesService } from '../operaciones/operaciones.service';
@@ -9,6 +9,9 @@ import { calcularHorasSuenoEnVentana } from './utils/sleep-window';
 const VENTANA_SUENO_MS = 24 * 60 * 60 * 1000;
 // Peru no usa horario de verano: el dia de despacho es de 00:00 a 24:00 hora de Lima.
 const ZONA_LIMA = '-05:00';
+// Clave del parametro de sistema para la ventana de aptitud (minutos antes de la salida).
+const PARAM_TIEMPO_APTITUD_MINUTOS = 'tiempo_aptitud_minutos';
+const TIEMPO_APTITUD_MINUTOS_DEFECTO = 60;
 
 /** RF12: autoevaluacion pre-salida (RN09) y consulta del despachador (RN10). */
 @Injectable()
@@ -29,6 +32,28 @@ export class AptitudService {
     const turno = await this.operaciones.obtenerTurnoPorId(idTurno);
     if (turno.idUsuario !== idUsuario) {
       throw new ForbiddenException('El turno no pertenece al trabajador autenticado.');
+    }
+
+    // Obtener la ventana configurable de minutos antes de la salida (parametro_sistema).
+    const parametro = await this.prisma.parametroSistema.findUnique({
+      where: { clave: PARAM_TIEMPO_APTITUD_MINUTOS },
+      select: { valor: true },
+    });
+    const tiempoAptitudMinutos = parametro ? parseInt(parametro.valor, 10) : TIEMPO_APTITUD_MINUTOS_DEFECTO;
+    if (!Number.isFinite(tiempoAptitudMinutos) || tiempoAptitudMinutos < 0) {
+      throw new BadRequestException('Parametro sistema invalido: tiempo_aptitud_minutos');
+    }
+
+    // Validar que la declaracion se haga dentro de la ventana permitida (antes de la salida).
+    // La ventana es: inicioProgramado - tiempoAptitudMinutos <= capturadoEn <= inicioProgramado
+    const inicioProgramado = new Date(turno.inicioProgramado);
+    const capturadoEn = new Date(dto.capturadoEn);
+    const limiteInferior = new Date(inicioProgramado.getTime() - tiempoAptitudMinutos * 60 * 1000);
+
+    if (capturadoEn < limiteInferior || capturadoEn > inicioProgramado) {
+      throw new BadRequestException(
+        `La declaracion de aptitud debe registrarse entre ${tiempoAptitudMinutos} minutos antes y la hora de inicio del turno.`,
+      );
     }
 
     const inicio24h = new Date(ahora.getTime() - VENTANA_SUENO_MS);
@@ -53,6 +78,7 @@ export class AptitudService {
         color,
         // RN10: sin consentimiento explicito no se comparte.
         compartido: dto.compartido === true,
+        capturadoEn,
       },
     });
     // Se persiste el valor exacto; solo la respuesta se redondea a 0,1 h.
@@ -61,8 +87,8 @@ export class AptitudService {
 
   /**
    * Color de la ultima evaluacion de cada turno del dia (hora de Lima). Sin `codigo`, de todos
-   * los participantes. Solo el color y solo si esa ultima evaluacion se compartio (RN10): quien
-   * no evaluo o no compartio no aparece, para no revelar quien se nego (RN11).
+   * los participantes. Solo el color y si registro hoy (registradoHoy), sin datos clinicos.
+   * El despachador ve: "registró hoy: sí/no" y el color del semaforo.
    */
   async consultarDespacho(fecha: string, codigo?: string): Promise<ConsultarDespachoResponse> {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(fecha ?? '') || Number.isNaN(Date.parse(`${fecha}T00:00:00${ZONA_LIMA}`))) {
@@ -82,13 +108,28 @@ export class AptitudService {
       orderBy: { fechaHora: 'desc' },
       distinct: ['idUsuario', 'idTurno'],
       // Lectura minima de `usuario` (I1): solo codigo_participante.
-      select: { color: true, compartido: true, usuario: { select: { codigoParticipante: true } } },
+      select: {
+        color: true,
+        compartido: true,
+        capturadoEn: true,
+        usuario: { select: { codigoParticipante: true } },
+      },
     });
     return {
       evaluaciones: ultimas
-        .flatMap(({ color, compartido, usuario }) => {
+        .flatMap(({ color, compartido, capturadoEn, usuario }) => {
           const visible = colorDivulgableAlDespachador(color, compartido);
-          return visible ? [{ codigo: usuario.codigoParticipante, color: visible }] : [];
+          if (!visible) return [];
+          // registradoHoy: true si la fecha de capturadoEn (en zona de Lima) coincide con la fecha consultada (misma fecha, sin hora).
+          // La fecha consultada está en zona de Lima (UTC-5). Convertimos capturadoEn a la misma zona.
+          const fechaCapturadoLima = new Date(capturadoEn.getTime() - 5 * 60 * 60 * 1000).toISOString().split('T')[0];
+          const registradoHoy = fechaCapturadoLima === fecha;
+          const evaluacion: EvaluacionDespacho = {
+            codigo: usuario.codigoParticipante,
+            color: visible,
+            registradoHoy,
+          };
+          return [evaluacion];
         })
         .sort((a, b) => a.codigo.localeCompare(b.codigo)),
     };

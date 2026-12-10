@@ -49,6 +49,11 @@ enum ColorAptitud {
 /// y el valor por defecto es false (sin divulgacion automatica, RN10).
 /// No se guardan sintomas ni otro detalle clinico: el despachador solo podra
 /// leer `color` cuando `compartido = true`.
+///
+/// `capturadoEn` es el timestamp real del dispositivo del trabajador al registrar
+/// la declaracion (enviado por el cliente). `creadoEn` (`recibidoEn`) es el timestamp
+/// del servidor al recibir/sincronizar. Soporta envio diferido cuando el trabajador
+/// estaba sin conexion (offline).
 model AptitudPresalida {
   id            String       @id @default(uuid()) @db.Uuid
   idUsuario     String       @map("id_usuario") @db.Uuid
@@ -58,6 +63,7 @@ model AptitudPresalida {
   somnolencia   Int
   color         ColorAptitud
   compartido    Boolean      @default(false)
+  capturadoEn   DateTime     @map("capturado_en") @db.Timestamptz()
   creadoEn      DateTime     @default(now()) @map("creado_en") @db.Timestamptz()
 
   usuario Usuario      @relation(fields: [idUsuario], references: [id], onDelete: Cascade)

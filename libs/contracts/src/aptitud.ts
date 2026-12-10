@@ -12,6 +12,8 @@ export interface IAptitud {
 export interface CrearAptitudRequest {
   somnolencia: number;
   compartido?: boolean;
+  /** Timestamp real del dispositivo al registrar (ISO 8601). */
+  capturadoEn: string;
 }
 
 /** Motivo del color del semaforo (RN09). Rojo puede acumular los dos primeros. */
@@ -24,9 +26,12 @@ export interface CrearAptitudResponse {
   motivos: MotivoAptitud[];
 }
 
+/** Vista para el despachador: solo color y si registro hoy, sin datos clinicos. */
 export interface EvaluacionDespacho {
   codigo: string;
   color: ColorSemaforo;
+  /** true si la fecha de capturadoEn coincide con la fecha consultada (misma fecha, sin hora). */
+  registradoHoy: boolean;
 }
 
 export interface ConsultarDespachoRequest {

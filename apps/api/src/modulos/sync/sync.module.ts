@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { CafeinaModule } from '../cafeina/cafeina.module';
 import { IngestaSyncHandler } from '../cafeina/ingesta-sync.handler';
 import { DiarioSyncHandler } from '../trabajador/diario-sync.handler';
+import { AptitudSyncHandler } from '../aptitud/aptitud-sync.handler';
 import { TrabajadorModule } from '../trabajador/trabajador.module';
 import { SyncController } from './sync.controller';
 import { SyncHandlerRegistry } from './sync-handler.registry';
@@ -15,9 +16,9 @@ import { SyncOrchestratorService } from './sync-orchestrator.service';
     SyncOrchestratorService,
     {
       provide: SyncHandlerRegistry,
-      useFactory: (diario: DiarioSyncHandler, ingesta: IngestaSyncHandler) =>
-        new SyncHandlerRegistry([diario, ingesta]),
-      inject: [DiarioSyncHandler, IngestaSyncHandler],
+      useFactory: (diario: DiarioSyncHandler, ingesta: IngestaSyncHandler, aptitud: AptitudSyncHandler) =>
+        new SyncHandlerRegistry([diario, ingesta, aptitud]),
+      inject: [DiarioSyncHandler, IngestaSyncHandler, AptitudSyncHandler],
     },
   ],
 })

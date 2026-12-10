@@ -42,23 +42,24 @@ describe('AptitudController con guards reales (RNF04, RN10)', () => {
 
   it('POST /aptitud/:idTurno: 401 sin token, 403 si no es trabajador; usa el sub del token', async () => {
     const http = request(app.getHttpServer());
-    await http.post(`/aptitud/${idTurno}`).send({ somnolencia: 2 }).expect(401);
-    await http.post(`/aptitud/${idTurno}`).set('Authorization', await token('despachador')).send({ somnolencia: 2 }).expect(403);
+    const capturadoEn = new Date().toISOString();
+    await http.post(`/aptitud/${idTurno}`).send({ somnolencia: 2, capturadoEn }).expect(401);
+    await http.post(`/aptitud/${idTurno}`).set('Authorization', await token('despachador')).send({ somnolencia: 2, capturadoEn }).expect(403);
 
     const res = await http
       .post(`/aptitud/${idTurno}`)
       .set('Authorization', await token('trabajador'))
       .set('x-usuario-id', 'otro')
-      .send({ somnolencia: 2, compartido: true })
+      .send({ somnolencia: 2, compartido: true, capturadoEn })
       .expect(201);
     expect(res.body).toEqual({ color: 'verde' });
-    expect(aptitud.crearAptitud).toHaveBeenCalledWith('yo', idTurno, { somnolencia: 2, compartido: true });
+    expect(aptitud.crearAptitud).toHaveBeenCalledWith('yo', idTurno, { somnolencia: 2, compartido: true, capturadoEn });
   });
 
   it.each([
-    ['somnolencia fuera de rango', idTurno, { somnolencia: 6 }],
-    ['campo extra (idUsuario)', idTurno, { somnolencia: 2, idUsuario: 'otro' }],
-    ['id de turno no UUID', 'turno-1', { somnolencia: 2 }],
+    ['somnolencia fuera de rango', idTurno, { somnolencia: 6, capturadoEn: new Date().toISOString() }],
+    ['campo extra (idUsuario)', idTurno, { somnolencia: 2, idUsuario: 'otro', capturadoEn: new Date().toISOString() }],
+    ['id de turno no UUID', 'turno-1', { somnolencia: 2, capturadoEn: new Date().toISOString() }],
   ])('POST con %s → 400', async (_caso, id, cuerpo) => {
     await request(app.getHttpServer())
       .post(`/aptitud/${id}`)
