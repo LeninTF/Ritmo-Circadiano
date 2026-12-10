@@ -1,13 +1,18 @@
 import { Injectable, computed, signal } from '@angular/core';
-import type { AuthTokens, Rol, UsuarioJwtPayload } from '@circadiano/contracts';
-import { leerClaveMigrada } from '../core/migrar-clave-local';
+import type { Rol, SesionAcceso, UsuarioJwtPayload } from '@circadiano/contracts';
 
 const CLAVE_SESION = 'circaruta-sesion';
 const CLAVE_SESION_ANTERIOR = 'gestor-circadiano-sesion';
 
-interface TokensGuardados {
-  accessToken: string;
-  refreshToken: string;
+/**
+ * DV06: lo unico que se guarda en el dispositivo. No es un secreto ni sirve para llamar a la API:
+ * solo recuerda quien es y hasta cuando vale la cookie HttpOnly de refresco, para que la PWA
+ * abra sin red (RNF03).
+ */
+interface MarcadorSesion {
+  rol: Rol;
+  codigoParticipante: string;
+  vigenteHastaMs: number;
 }
 
 type PayloadJwt = Partial<UsuarioJwtPayload> & { exp?: number };
@@ -25,67 +30,73 @@ export function decodificarJwt(token: string): PayloadJwt | null {
   }
 }
 
-function estaVigente(token: string, ahoraMs: number): boolean {
-  const exp = decodificarJwt(token)?.exp;
-  return exp !== undefined && exp * 1000 > ahoraMs;
-}
-
 /**
- * Guarda los tokens en localStorage para que el trabajador siga con sesion sin
- * conexion (RNF03). Si el navegador bloquea el almacenamiento, la sesion vive en memoria.
+ * DV06: el token de acceso vive solo en memoria y el de refresco en una cookie HttpOnly que
+ * JavaScript no puede leer. En el almacenamiento local queda un marcador sin secretos para que
+ * la sesion sobreviva a una recarga sin conexion; el acceso se pide con la cookie al volver la red.
  */
 @Injectable({ providedIn: 'root' })
 export class SesionService {
-  private readonly tokens = signal<TokensGuardados | null>(this.leer());
+  private readonly acceso = signal<string | null>(null);
+  private readonly marcador = signal<MarcadorSesion | null>(this.leer());
 
-  readonly accessToken = computed(() => this.tokens()?.accessToken ?? null);
-  readonly refreshToken = computed(() => this.tokens()?.refreshToken ?? null);
-  readonly rol = computed<Rol | null>(() => {
-    const token = this.tokens()?.accessToken;
-    return (token && decodificarJwt(token)?.rol) || null;
-  });
-  readonly codigoParticipante = computed(() => {
-    const token = this.tokens()?.accessToken;
-    return (token && decodificarJwt(token)?.codigoParticipante) || null;
-  });
+  readonly accessToken = computed(() => this.acceso());
+  readonly rol = computed<Rol | null>(() => this.marcador()?.rol ?? null);
+  readonly codigoParticipante = computed(() => this.marcador()?.codigoParticipante ?? null);
 
-  /** Hay sesion mientras el token de refresco siga vigente (el de acceso se renueva solo). */
+  /** Hay sesion mientras la cookie de refresco siga vigente; no exige red. */
   estaAutenticada(ahoraMs = Date.now()): boolean {
-    const refresco = this.tokens()?.refreshToken;
-    return refresco !== undefined && estaVigente(refresco, ahoraMs);
+    const m = this.marcador();
+    return m !== null && m.vigenteHastaMs > ahoraMs;
   }
 
-  iniciar(respuesta: AuthTokens): void {
-    const nuevos = {
-      accessToken: respuesta.accessToken,
-      refreshToken: respuesta.refreshToken,
+  /** Hay una sesion recordada pero falta el acceso en memoria (recarga): conviene renovarlo. */
+  necesitaRenovar(): boolean {
+    return this.estaAutenticada() && this.acceso() === null;
+  }
+
+  iniciar(respuesta: SesionAcceso, ahoraMs = Date.now()): void {
+    const payload = decodificarJwt(respuesta.accessToken);
+    const nuevo: MarcadorSesion = {
+      rol: payload?.rol ?? this.marcador()?.rol ?? 'trabajador',
+      codigoParticipante: payload?.codigoParticipante ?? this.marcador()?.codigoParticipante ?? '',
+      vigenteHastaMs: ahoraMs + respuesta.refrescoExpiraEnSegundos * 1000,
     };
-    this.tokens.set(nuevos);
-    this.escribir(nuevos);
+    this.acceso.set(respuesta.accessToken);
+    this.marcador.set(nuevo);
+    this.escribir(nuevo);
   }
 
   cerrar(): void {
-    this.tokens.set(null);
+    this.acceso.set(null);
+    this.marcador.set(null);
     this.escribir(null);
   }
 
-  private leer(): TokensGuardados | null {
+  private leer(): MarcadorSesion | null {
     try {
-      const crudo = leerClaveMigrada(localStorage, CLAVE_SESION, CLAVE_SESION_ANTERIOR);
+      // Versiones anteriores guardaban los tokens aqui: se purgan y se pide ingresar de nuevo.
+      localStorage.removeItem(CLAVE_SESION_ANTERIOR);
+      const crudo = localStorage.getItem(CLAVE_SESION);
       if (!crudo) return null;
-      const datos = JSON.parse(crudo) as Partial<TokensGuardados>;
-      return typeof datos.accessToken === 'string' &&
-        typeof datos.refreshToken === 'string'
-        ? { accessToken: datos.accessToken, refreshToken: datos.refreshToken }
+      const datos = JSON.parse(crudo) as Partial<MarcadorSesion> & { accessToken?: unknown };
+      if ('accessToken' in datos) {
+        localStorage.removeItem(CLAVE_SESION);
+        return null;
+      }
+      return typeof datos.rol === 'string' &&
+        typeof datos.codigoParticipante === 'string' &&
+        typeof datos.vigenteHastaMs === 'number'
+        ? { rol: datos.rol, codigoParticipante: datos.codigoParticipante, vigenteHastaMs: datos.vigenteHastaMs }
         : null;
     } catch {
       return null;
     }
   }
 
-  private escribir(tokens: TokensGuardados | null): void {
+  private escribir(marcador: MarcadorSesion | null): void {
     try {
-      if (tokens) localStorage.setItem(CLAVE_SESION, JSON.stringify(tokens));
+      if (marcador) localStorage.setItem(CLAVE_SESION, JSON.stringify(marcador));
       else localStorage.removeItem(CLAVE_SESION);
     } catch {
       // Sin almacenamiento local la sesion dura lo que dure la pestana.

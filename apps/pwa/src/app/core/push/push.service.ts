@@ -12,6 +12,7 @@ export type ResultadoSuscripcion = 'suscrito' | 'ios-sin-instalar' | 'no-disponi
 /** Pantalla que abre cada tipo de recordatorio; el resto va al plan. */
 const RUTA_POR_TIPO: Record<string, string> = {
   corte_cafeina: '/cafeina',
+  alerta_salida_incompleta: '/turnos',
   recordatorio_aptitud: '/aptitud',
   aviso_relevo: '/turnos',
 };

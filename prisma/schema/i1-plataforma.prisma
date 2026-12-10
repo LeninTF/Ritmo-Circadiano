@@ -54,10 +54,11 @@ model Usuario {
   semividaH           Decimal       @default(5) @map("semivida_h") @db.Decimal(3, 1)
   fuma                Boolean       @default(false)
 
-  area         Area               @relation(fields: [idArea], references: [id])
-  evaluaciones Evaluacion[]
+  area            Area                    @relation(fields: [idArea], references: [id])
+  evaluaciones    Evaluacion[]
   /// Inversa de la FK de I5 (RF12).
-  aptitudes    AptitudPresalida[]
+  aptitudes       AptitudPresalida[]
+  ausencias       Ausencia[]
   /// Historial versionado del consentimiento (T09, Brecha ERD propuesta · D-03).
   consentimientos ConsentimientoUsuario[]
 
@@ -106,6 +107,31 @@ model AuditLog {
 
   @@index([fecha])
   @@map("audit_log")
+}
+
+enum TipoAusencia {
+  vacaciones
+  licencia
+  descanso_medico
+
+  @@map("tipo_ausencia")
+}
+
+/// Brecha ERD (PROPUESTO · SC-11 doc 05, T13): solo tipo y rango de fechas.
+/// Sin texto libre ni diagnostico. Cascada: DELETE /me la borra (Ley 29733).
+/// CHECK (hasta >= desde) en la migracion.
+model Ausencia {
+  id            String       @id @default(uuid()) @db.Uuid
+  idUsuario     String       @map("id_usuario") @db.Uuid
+  tipo          TipoAusencia
+  desde         DateTime     @db.Date
+  hasta         DateTime     @db.Date
+  /// UUID del administrador que registro; sin FK para que sobreviva a su retiro.
+  registradoPor String       @map("registrado_por") @db.Uuid
+  usuario       Usuario      @relation(fields: [idUsuario], references: [id], onDelete: Cascade)
+
+  @@index([idUsuario, desde])
+  @@map("ausencia")
 }
 
 enum MedioConsentimiento {

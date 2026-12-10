@@ -43,15 +43,24 @@ export class EncolarNotificacionDto {
   @IsString()
   id_plan?: string;
 
+  @ApiProperty({ description: 'Tipo operativo de notificación', enum: TIPOS_NOTIFICACION })
+  @IsString()
+  @IsNotEmpty()
+  tipo!: TipoNotificacion | string;
+
+  @ApiPropertyOptional({ description: 'Referencia de entidad asociada, como una salida' })
+  @IsOptional()
+  @IsString()
+  referencia_entidad?: string;
+
+  @ApiPropertyOptional({ description: 'Clave única para evitar notificaciones duplicadas' })
+  @IsOptional()
+  @IsString()
+  clave_idempotencia?: string;
   @ApiPropertyOptional({ description: 'ID opcional del turno/salida asociado' })
   @IsOptional()
   @IsString()
   id_turno?: string;
-
-  @ApiProperty({ description: 'Tipo de notificación operativa o preventiva' })
-  @IsString()
-  @IsNotEmpty()
-  tipo!: TipoNotificacion | string;
 
   @ApiProperty({ description: 'Fecha y hora programada en formato ISO string' })
   @IsString()

@@ -16,3 +16,28 @@ describe('k-anonymity (RN10)', () => {
     expect(assertKAnonymity(2, 3)).toBe(false);
   });
 });
+
+import { aplicarKAnonimatoPorCorte } from './k-anonymity';
+
+describe('aplicarKAnonimatoPorCorte (WU-22)', () => {
+  const cortes = [
+    { clave: 'sede:ica', participantes: 5, datos: { media: 6.1 } },
+    { clave: 'sede:nasca', participantes: 3, datos: { media: 4.2 } },
+    { clave: 'turno:nocturno', participantes: 4, datos: { media: 5.0 } },
+  ];
+
+  it('suprime los cortes con menos de 5 participantes sin filtrar datos ni conteo', () => {
+    const r = aplicarKAnonimatoPorCorte(cortes);
+    expect(r['sede:ica']).toEqual({ suficiente: true, datos: { media: 6.1 } });
+    expect(r['sede:nasca']).toEqual({ suficiente: false });
+    expect(r['turno:nocturno']).toEqual({ suficiente: false });
+  });
+
+  it('con 8 conductores repartidos 4/4 ambos cortes quedan suprimidos', () => {
+    const r = aplicarKAnonimatoPorCorte([
+      { clave: 'a', participantes: 4, datos: 1 },
+      { clave: 'b', participantes: 4, datos: 2 },
+    ]);
+    expect(Object.values(r)).toEqual([{ suficiente: false }, { suficiente: false }]);
+  });
+});

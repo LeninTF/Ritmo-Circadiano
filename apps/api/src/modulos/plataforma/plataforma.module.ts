@@ -2,6 +2,8 @@ import { Module } from '@nestjs/common';
 import { APP_INTERCEPTOR } from '@nestjs/core';
 import { AreasController } from './areas/areas.controller';
 import { AreasService } from './areas/areas.service';
+import { AusenciasController } from './ausencias/ausencias.controller';
+import { AusenciasService } from './ausencias/ausencias.service';
 import { AuditInterceptor } from './auditoria/audit.interceptor';
 import { AuthModule } from './auth/auth.module';
 import { DespachoController } from './despacho/despacho.controller';
@@ -10,6 +12,8 @@ import { ExportacionController } from './exportacion/exportacion.controller';
 import { ExportacionService } from './exportacion/exportacion.service';
 import { ParametrosController } from './parametros/parametros.controller';
 import { ParametrosService } from './parametros/parametros.service';
+import { RrhhController } from './rrhh/rrhh.controller';
+import { RrhhService } from './rrhh/rrhh.service';
 import { ConsentimientoController } from './consentimiento/consentimiento.controller';
 import { ConsentimientoVigenteGuard } from './consentimiento/consentimiento-vigente.guard';
 import { ConsentimientoService } from './consentimiento/consentimiento.service';
@@ -26,7 +30,9 @@ import { UsuariosService } from './usuarios/usuarios.service';
     UsuariosAdminController,
     ParametrosController,
     ExportacionController,
+    AusenciasController,
     DespachoController,
+    RrhhController,
   ],
   providers: [
     AreasService,
@@ -35,7 +41,9 @@ import { UsuariosService } from './usuarios/usuarios.service';
     ConsentimientoService,
     ConsentimientoVigenteGuard,
     ExportacionService,
+    AusenciasService,
     DespachoService,
+    RrhhService,
     { provide: APP_INTERCEPTOR, useClass: AuditInterceptor },
   ],
   exports: [

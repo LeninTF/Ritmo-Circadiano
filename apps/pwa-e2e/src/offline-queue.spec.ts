@@ -3,6 +3,7 @@ import {
   crearCuentaEIngresar,
   contarOutbox,
   leerOutbox,
+  leerSecretosVisibles,
   obtenerAccessToken,
   generarFechasLima,
 } from './soporte';
@@ -20,7 +21,17 @@ test.describe('Cola offline: 20 operaciones, persistencia, sincronización e ide
     context,
     request,
   }) => {
-    await crearCuentaEIngresar(page);
+    const correo = await crearCuentaEIngresar(page);
+
+    // ---------- 0. DV06: sin tokens a la vista de JavaScript, y la sesion sobrevive a recargar ----------
+    const visibles = await leerSecretosVisibles(page);
+    expect(visibles).not.toMatch(/accessToken|refreshToken|circaruta_refresh|eyJ/);
+    const cookies = await context.cookies();
+    const refresco = cookies.find((c) => c.name === 'circaruta_refresh');
+    expect(refresco?.httpOnly).toBe(true);
+    expect(refresco?.sameSite).toBe('Strict');
+    await page.reload();
+    await expect(page).toHaveURL(/\/plan$/);
 
     // ---------- 1. Precargar las pantallas con red y poner el navegador offline ----------
     // `nx serve` no registra el service worker: sin esta visita, los chunks lazy de
@@ -100,7 +111,7 @@ test.describe('Cola offline: 20 operaciones, persistencia, sincronización e ide
     await expect.poll(() => contarOutbox(page), { timeout: 60_000 }).toBe(0);
 
     // ---------- 7. Verificar los 20 registros en el servidor ----------
-    const accessToken = await obtenerAccessToken(page);
+    const accessToken = await obtenerAccessToken(request, correo);
     if (!accessToken) throw new Error('No se pudo obtener accessToken');
     const headers = { Authorization: `Bearer ${accessToken}` };
 

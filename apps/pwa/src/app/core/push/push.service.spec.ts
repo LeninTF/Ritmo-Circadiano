@@ -98,6 +98,7 @@ describe('PushService', () => {
 
   it.each([
     ['corte_cafeina', '/cafeina'],
+    ['alerta_salida_incompleta', '/turnos'],
     ['recordatorio_aptitud', '/aptitud'],
     ['aviso_relevo', '/turnos'],
     ['dormir', '/plan'],
