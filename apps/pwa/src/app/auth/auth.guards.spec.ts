@@ -54,6 +54,14 @@ describe('guards de identidad', () => {
     expect(router.serializeUrl(resultado)).toContain('/ingresar');
   });
 
+  it('rolGuard deja pasar al despachador a su ruta y lo bloquea en rutas de otros roles', () => {
+    entrar('despachador');
+    expect(ejecutar(rolGuard('despachador'))).toBe(true);
+    expect(router.serializeUrl(ejecutar(rolGuard('trabajador')) as UrlTree)).toBe('/plataforma');
+    expect(router.serializeUrl(ejecutar(rolGuard('administrador')) as UrlTree)).toBe('/plataforma');
+    expect(router.serializeUrl(ejecutar(rolGuard('jefe_operaciones')) as UrlTree)).toBe('/plataforma');
+  });
+
   it('consentimientoGuard exige haber aceptado', () => {
     const bloqueada = ejecutar(consentimientoGuard) as UrlTree;
     expect(router.serializeUrl(bloqueada)).toBe('/consentimiento');

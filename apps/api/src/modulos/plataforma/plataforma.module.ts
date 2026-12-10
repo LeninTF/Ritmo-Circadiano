@@ -6,6 +6,8 @@ import { AusenciasController } from './ausencias/ausencias.controller';
 import { AusenciasService } from './ausencias/ausencias.service';
 import { AuditInterceptor } from './auditoria/audit.interceptor';
 import { AuthModule } from './auth/auth.module';
+import { DespachoController } from './despacho/despacho.controller';
+import { DespachoService } from './despacho/despacho.service';
 import { ExportacionController } from './exportacion/exportacion.controller';
 import { ExportacionService } from './exportacion/exportacion.service';
 import { ParametrosController } from './parametros/parametros.controller';
@@ -23,6 +25,7 @@ import { UsuariosService } from './usuarios/usuarios.service';
     ParametrosController,
     ExportacionController,
     AusenciasController,
+    DespachoController,
   ],
   providers: [
     AreasService,
@@ -30,8 +33,9 @@ import { UsuariosService } from './usuarios/usuarios.service';
     ParametrosService,
     ExportacionService,
     AusenciasService,
+    DespachoService,
     { provide: APP_INTERCEPTOR, useClass: AuditInterceptor },
   ],
-  exports: [AuthModule, ParametrosService, UsuariosService],
+  exports: [AuthModule, ParametrosService, UsuariosService, DespachoService],
 })
 export class PlataformaModule {}
