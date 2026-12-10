@@ -84,4 +84,32 @@ model Unidad {
 
   @@map("unidad")
 }
+enum EstadoReasignacion {
+  propuesta
+  aprobada
+  rechazada
+  por_reten
+
+  @@map("estado_reasignacion")
+}
+
+model Reasignacion {
+  id                 String             @id @default(uuid()) @db.Uuid
+  idSalida           String             @map("id_salida") @db.Uuid
+  idUsuarioSaliente  String             @map("id_usuario_saliente") @db.Uuid
+  rol                RolConductorSalida
+  idUsuarioPropuesto String?            @map("id_usuario_propuesto") @db.Uuid
+  idUsuarioAsignado  String?            @map("id_usuario_asignado") @db.Uuid
+  estado             EstadoReasignacion @default(propuesta)
+  plazoRespuesta     DateTime           @map("plazo_respuesta") @db.Timestamptz()
+  idUsuarioPropuso   String             @map("id_usuario_propuso") @db.Uuid
+  idUsuarioResolvio  String?            @map("id_usuario_resolvio") @db.Uuid
+  creadoEn           DateTime           @default(now()) @map("creado_en") @db.Timestamptz()
+  actualizadoEn      DateTime           @default(now()) @updatedAt @map("actualizado_en") @db.Timestamptz()
+
+  salida             Salida             @relation(fields: [idSalida], references: [id], onDelete: Cascade)
+
+  @@map("reasignacion")
+}
+
 
