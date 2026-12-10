@@ -4,12 +4,13 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
-import type { CrearAptitudResponse, MotivoAptitud } from '@circadiano/contracts';
+import type { CrearAptitudRequest, CrearAptitudResponse, MotivoAptitud } from '@circadiano/contracts';
 import type { TurnoLaboral } from '@circadiano/domain';
 import { SemaforoAptitudComponent } from '../../compartido/semaforo-aptitud/semaforo-aptitud.component';
 import { TarjetaComponent } from '../../compartido/tarjeta/tarjeta.component';
 import { ESTILOS_FORMULARIO } from '../../auth/estilos-formulario';
 import { AptitudService } from './aptitud.service';
+import { OutboxService } from '../../core/offline/outbox.service';
 
 type IdPaso = 'datos' | 'autorreporte' | 'resultado';
 
@@ -76,6 +77,7 @@ const mensajeError = (error: unknown, porDefecto: string): string =>
 export class AptitudComponent {
   private readonly fb = inject(FormBuilder).nonNullable;
   private readonly aptitudService = inject(AptitudService);
+  private readonly outboxService = inject(OutboxService);
 
   protected readonly pasos = signal<Paso[]>(PASOS);
   protected readonly pasoActual = signal<IdPaso>('datos');
@@ -85,6 +87,7 @@ export class AptitudComponent {
   protected readonly enviando = signal(false);
   protected readonly errorEnvio = signal<string | null>(null);
   protected readonly resultado = signal<CrearAptitudResponse | null>(null);
+  protected readonly guardadoLocalmente = signal(false);
 
   protected readonly formulario = this.fb.group({
     // null hasta que el trabajador elija: el slider no propone un valor por defecto.
@@ -159,17 +162,47 @@ export class AptitudComponent {
 
     this.enviando.set(true);
     this.errorEnvio.set(null);
+    this.guardadoLocalmente.set(false);
+
+    // Timestamp real del dispositivo al registrar (ISO 8601)
+    const capturadoEn = new Date().toISOString();
+
+    const request: CrearAptitudRequest = {
+      somnolencia,
+      compartido: this.formulario.controls.compartido.value,
+      capturadoEn,
+    };
+
     try {
       const respuesta = await firstValueFrom(
-        this.aptitudService.crearAptitud(turno.id, {
-          somnolencia,
-          compartido: this.formulario.controls.compartido.value,
-        }),
+        this.aptitudService.crearAptitud(turno.id, request),
       );
       this.resultado.set(respuesta);
       this.siguientePaso();
     } catch (e: unknown) {
-      this.errorEnvio.set(mensajeError(e, 'No se pudo enviar la evaluación. Inténtalo de nuevo.'));
+      // Si el error es de red (offline), encolar en Outbox para sincronización posterior
+      if (e instanceof HttpErrorResponse && (e.status === 0 || e.status === 408 || e.status >= 500)) {
+        try {
+          await this.outboxService.enqueue({
+            operation: 'aptitud',
+            payload: {
+              idTurno: turno.id,
+              ...request,
+            },
+          });
+          this.guardadoLocalmente.set(true);
+          this.resultado.set({
+            color: 'verde', // Placeholder; el color real se calculará en el servidor al sincronizar
+            horasSueno24h: 0,
+            motivos: [],
+          });
+          this.siguientePaso();
+        } catch (outboxError) {
+          this.errorEnvio.set('No se pudo guardar localmente. Inténtalo de nuevo.');
+        }
+      } else {
+        this.errorEnvio.set(mensajeError(e, 'No se pudo enviar la evaluación. Inténtalo de nuevo.'));
+      }
     } finally {
       this.enviando.set(false);
     }
@@ -190,6 +223,7 @@ export class AptitudComponent {
     this.pasoActual.set('datos');
     this.resultado.set(null);
     this.errorEnvio.set(null);
+    this.guardadoLocalmente.set(false);
     void this.cargarTurno();
   }
 }
