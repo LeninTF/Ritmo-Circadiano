@@ -4,6 +4,8 @@ import { AreasController } from './areas/areas.controller';
 import { AreasService } from './areas/areas.service';
 import { AuditInterceptor } from './auditoria/audit.interceptor';
 import { AuthModule } from './auth/auth.module';
+import { DespachoController } from './despacho/despacho.controller';
+import { DespachoService } from './despacho/despacho.service';
 import { ExportacionController } from './exportacion/exportacion.controller';
 import { ExportacionService } from './exportacion/exportacion.service';
 import { ParametrosController } from './parametros/parametros.controller';
@@ -24,6 +26,7 @@ import { UsuariosService } from './usuarios/usuarios.service';
     UsuariosAdminController,
     ParametrosController,
     ExportacionController,
+    DespachoController,
   ],
   providers: [
     AreasService,
@@ -32,8 +35,16 @@ import { UsuariosService } from './usuarios/usuarios.service';
     ConsentimientoService,
     ConsentimientoVigenteGuard,
     ExportacionService,
+    DespachoService,
     { provide: APP_INTERCEPTOR, useClass: AuditInterceptor },
   ],
-  exports: [AuthModule, ParametrosService, UsuariosService, ConsentimientoService, ConsentimientoVigenteGuard],
+  exports: [
+    AuthModule,
+    ParametrosService,
+    UsuariosService,
+    DespachoService,
+    ConsentimientoService,
+    ConsentimientoVigenteGuard,
+  ],
 })
 export class PlataformaModule {}

@@ -234,3 +234,41 @@ Semáforo RN09: verde = `ok`, ámbar = `alerta`, rojo = `peligro`. Nunca comunic
 **Componentes y patrón de navegación:** tab bar inferior de 4 pestañas — **Hoy · Cafeína · Pre-salida · Diario** (activa en `primario` semibold, resto `texto-3`; iconos 24 px y texto 13 px); status bar 36–38 px. Tarjeta héroe "Ventana de descanso" (rango horario grande + meta + "Ajustar"), banda de 3 micro-tarjetas (Café hasta · Luz natural · Próx. pico), curva circadiana 24 h, lista de recomendaciones con check, alerta de riesgo, stepper de 3 pasos (Datos · Autorreporte · Resultado), slider de somnolencia de 5 pasos, chips de síntomas, catálogo de bebidas en rejilla de 2 columnas con mg. Aviso fijo en Pre-salida: "Herramienta preventiva de apoyo. No reemplaza la evaluación médica ni autoriza la salida." (RN11, no disciplinario).
 
 **Reglas:** (1) un componente compartido por patrón, en `apps/pwa/src/app/compartido/` (dueño I4, shell PWA); (2) contraste mínimo WCAG AA en ambos temas, medido (no supuesto); (3) objetivos táctiles ≥ 44 px (iconos sueltos: área de 48 px); (4) cambios de paleta se hacen en Figma + este §14 + la página de Notion en el mismo PR.
+
+## 15. Gobernanza, alcance, riesgos y registro de cambios (T07 · v1.1)
+
+### Roles operativos y visibilidad (T02 / SC-07)
+Roles del sistema: `trabajador`, `despachador`, `jefe_operaciones`, `rrhh`.
+- **Trabajador (Conductor / Adm.):** Ve su plan circadiano, diario de sueño, cafeína residual, historial propio y estado de aptitud (requiere consentimiento `v1.0` vigente). No ve datos de otros compañeros.
+- **Despachador:** Ve solo indicador de registro del día (`Sí` / `No`), color del semáforo (`Verde` / `Ámbar` / `Rojo`), lista de guardia (retén) y enlace `wa.me` sin datos clínicos. No ve horas de sueño, KSS/Epworth, cafeína ni diagnósticos.
+- **Jefe de Operaciones (SST):** Ve indicadores agregados anónimos (`k ≥ 5` trabajadores) y disponibilidad operativa. No ve registros individuales de sueño, cafeína o salud.
+- **Recursos Humanos (RR. HH.):** Ve solo reporte mensual agregado con conteo de días registrados (obligatorios a tiempo y voluntarios) para el bono. No ve colores de semáforo, horas de sueño, notas ni datos sensibles.
+
+### Reglas actualizadas y nuevas (T02–T06, SC-07–SC-10)
+- **RN09 (Umbrales vinculantes del semáforo · T05):** Evaluación obligatoria hasta 60 min antes de salir. `VERDE`: sueño efectivo `≥ 7.0 h` en 24 h Y somnolencia `≤ 2/5` (habilita salida); `ÁMBAR`: sueño `5.0–6.9 h` O somnolencia `= 3/5` (habilita con alerta preventiva y aviso de relevo anticipado); `ROJO`: sueño `< 5.0 h` O somnolencia `≥ 4/5` (bloquea conducción y activa retén/reasignación `SC-07` bajo protección `RN12`).
+- **RN10 y RN11 (Privacidad y consentimiento · T02):** Cumplimiento de Ley N.° 29733 y Ley N.° 29783 con datos seudonimizados (`P01–P17`), consentimiento informado escrito y versionado (`v1.0`), conservación hasta 2 años tras cese para auditoría SST, derechos ARCO y bloqueo (`400`) si no hay consentimiento vigente.
+- **RN12 (Protección no punitiva · T03):** Declarar estado `ROJO` pre-salida no constituye falta disciplinaria ni genera sanción o descuento remunerativo; dispara cobertura con retén o reasignación operativa.
+- **RN13 (Bono mensual por constancia · T04):** Tope `S/ 150.00/mes` = `Tope × [0.70 × (D_obligatorios_a_tiempo / D_salidas_programadas) + 0.30 × (D_voluntarios_registrados / D_laborables_mes)]`, activado desde `≥ 90 %` de registros obligatorios a tiempo.
+- **RN14 (Parámetros RNAT y velocímetro GPS · T06, SC-09, SC-10):** En `parametro_sistema`: `rnat_jornada_max_24h = '10'`, `rnat_conduccion_continua_diurna_h = '5'`, `rnat_conduccion_continua_nocturna_h = '4'`, `velocidad_max_alerta_kmh = '90'`. Alerta de relevo 15 min antes del límite RNAT; velocímetro GPS activo solo tras confirmar manejo con alerta sonora `> 90 km/h` y cero persistencia de velocidad en BD.
+
+### Modelo de datos ERD07+ (SC-07 a SC-10)
+- **ERD07 (`SC-07`):** Tabla de guardia `reten` y soporte de reasignación operativa en `audit_log` inmutable.
+- **ERD08 (`SC-08` / `T02` / `T04`):** Tabla `consentimiento` (`v1.0`) y reporte mensual agregado de conteos para RR. HH. sin datos clínicos.
+- **ERD09 (`SC-09`):** Tablas `unidad`, `ruta` (tramo nocturno y baja lógica), `salida`, `asignacion_salida` y `averia` offline con doble marca de hora inalterable.
+- **ERD10 (`SC-10`):** Parámetro `velocidad_max_alerta_kmh = '90'` en `parametro_sistema`; sin columnas ni tablas de telemetría GPS.
+
+### Fuera de alcance
+- Almacenamiento de coordenadas, rutas o historial de velocidad GPS en BD (`SC-10`).
+- Diagnósticos o prescripciones médicas clínicas dentro de la app (`RN11`).
+- Modificación retroactiva de la línea base histórica del *Avance del Proyecto Final - II*.
+
+### Matriz de riesgos
+- **R-01 (SC-10 · Distracción, batería y segundo plano iOS):** Dictamen «No recomendado»; acotado a vista activa tras confirmar manejo y sin persistencia en BD, sujeto a firma de Gerencia.
+- **R-02 (T02/T03 · Exposición de datos o represalias):** Control RBAC (`403`), seudonimización, agregación `k ≥ 5` en SST, solo conteos en RR. HH. y regla no punitiva `RN12`.
+- **R-03 (SC-07/SC-08 · Retraso pre-salida o falta de respuesta de retén):** Cola offline en Dexie.js (`OutboxService`), ventana de 60 min y escalamiento automático auditado.
+- **R-04 (T04 · Subregistro en diario voluntario):** Incentivo mediante bono mensual por constancia hasta `S/ 150.00`.
+- **R-05 (T06/SC-09 · Incumplimiento de límites RNAT):** Parametrización centralizada (`10 h / 24 h`, `5 h` diurna, `4 h` nocturna) y alerta de relevo 15 min antes del límite.
+
+### Registro de cambios (Changelog)
+- **v1.1 (2026-12-09 · T07):** Se incorporan los 4 roles y matriz de visibilidad (`T02`, `SC-07`), reglas `RN09–RN14` (`T02–T06`, `SC-09`, `SC-10`), extensiones `ERD07–ERD10`, lista de fuera de alcance y matriz de riesgos `R-01` a `R-05`.
+- **v1.0 (Línea base):** Arquitectura monolítica Nx, slices `I1–I5`, reglas `RN01–RN11`, `ERD01–ERD06` y sistema de diseño Figma `MASTER v1`.
