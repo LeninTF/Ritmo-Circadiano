@@ -54,13 +54,10 @@
   "91": "avance01.md",
   "92": "domain/jest.config.cts",
   "93": "api-e2e/jest.config.cts",
-  "94": "outbox.service.spec.ts",
   "96": "Staging del piloto",
-  "101": "App",
   "106": "_run_npm_install.ps1",
   "108": "optimization",
   "109": "README.md",
   "127": "sync-queue.ts",
-  "129": "ngsw-config.spec.ts",
-  "130": "lww-policy.ts"
+  "129": "ngsw-config.spec.ts"
 }

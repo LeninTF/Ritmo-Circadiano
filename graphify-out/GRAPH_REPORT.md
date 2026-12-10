@@ -1,24 +1,25 @@
-# Graph Report - Ritmo-Circadiano  (2026-12-09)
+# Graph Report - Ritmo-Circadiano  (2026-12-10)
 
 ## Corpus Check
-- 357 files · ~177,197 words
+- 438 files · ~202,240 words
 - Verdict: corpus is large enough that graph structure adds value.
-- Unclassified: 26 file(s) not represented in the graph (top: (none) 10, .prisma 6, .scss 5)
+- Unclassified: 27 file(s) not represented in the graph (top: (none) 10, .prisma 6, .scss 5)
 
 ## Summary
-- 2431 nodes · 5240 edges · 161 communities (117 shown, 44 thin omitted)
-- Extraction: 98% EXTRACTED · 2% INFERRED · 0% AMBIGUOUS · INFERRED: 119 edges (avg confidence: 0.88)
+- 2654 nodes · 5724 edges · 198 communities (124 shown, 74 thin omitted)
+- Extraction: 98% EXTRACTED · 2% INFERRED · 0% AMBIGUOUS · INFERRED: 134 edges (avg confidence: 0.88)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `2d726059`
+- Built from commit: `4d6d0477`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
-- trabajador/diario.service.ts
-- rmeq.ts
-- RegistroService
+- CrearUnidadDto
+- sync.controller.ts
+- CategoriaCronotipo
+- registro.service.ts
 - api/src/main.ts
 - dependencies
 - compilerOptions
@@ -28,27 +29,27 @@
 - @nx/jest
 - eslint.config.mjs
 - engines
-- constantes.ts
+- Component
 - domain/project.json
 - compilerOptions
 - compilerOptions
 - contracts/project.json
 - push.service.ts
-- operaciones.service.ts
-- CrearTurnoDto
-- modulos/cafeina/cafeina.service.ts
-- CLAUDE.md — CircaRuta (Transporte Cueva S.A.C.)
+- offline-store.service.ts
+- operaciones.controller.ts
+- modulos/historial/historial.service.ts
+- CLAUDE.md — Gestor Web Circadiano (Transporte Cueva S.A.C.)
 - compilerOptions
 - development
 - api-e2e/project.json
-- turnos.component.ts
+- operaciones.dto.ts
 - modulos/cafeina/cafeina.service.ts
 - compilerOptions
 - copy-workspace-modules
 - typecheck
 - pwa/tsconfig.json
 - prisma-generate
-- sesion.service.ts
+- @angular/router
 - serve
 - pwa/project.json
 - api/project.json
@@ -61,15 +62,15 @@
 - api-e2e/tsconfig.json
 - options
 - production
-- @angular/router
+- aptitud.component.ts
 - ngsw-config.json
-- AptitudService
+- AuthService
 - environment.production.ts
 - jest-preset-angular
 - api/tsconfig.json
-- OperacionesController
-- ubicacion.service.ts
-- .crearAptitud
+- circadiano.ts
+- planes.service.ts
+- NotificacionesController
 - overrides
 - OfflineStoreService
 - devDependencies
@@ -81,103 +82,122 @@
 - @nestjs/common
 - 2. Usuarios
 - cafeina.ts
-- UsuariosService
+- Auditable
 - compilerOptions
-- DespachoAptitudComponent
-- mi-consumo.component.ts
+- outbox.service.ts
+- UnidadesController
 - domain/tsconfig.lib.json
 - compilerOptions
 - targets
-- circadiano.controller.ts
+- ConsultarEventosSolaresDto
 - pwa/tsconfig.app.json
 - contracts/tsconfig.lib.json
 - pull_request_template.md
 - test
-- circadiano.spec.ts
+- PlanDiarioDto
 - typecheck
 - circadiano.ts
-- AuthController
-- ColorSemaforo
+- .getMe
+- TurnosComponent
 - test
-- salud.controller.ts
+- auth.e2e.spec.ts
 - configurations
+- BebidaDto
 - paginas/cafeina/cafeina.service.ts
 - outbox.service.spec.ts
-- PlanDiarioDto
+- UsuarioActual
 - Staging del piloto
 - modulos/indicadores/indicadores.service.ts
 - diario/diario.service.ts
-- DiarioController
+- Plan: Sistema de diseño del Figma en la PWA
 - MASTER — CircaRuta (Transporte Cueva S.A.C.)
 - App
-- CrearUbicacionDto
+- ConfirmarTurnoDto
 - OutboxService
-- ExportacionController
-- plan.service.ts
+- rutas.controller.ts
+- solar.ts
 - pwa-e2e/project.json
 - optimization
 - README.md
-- Auditable
-- ConsultarEventosSolaresDto
+- UsuarioJwtPayload
+- domain/src/aptitud.ts
 - aptitud-cp12.e2e.spec.ts
 - ProximoTurnoComponent
-- Auditoría de release — 2026-10-25
-- auth.interceptor.ts
+- salidas.controller.ts
+- app/auth/auth.service.ts
 - SPEC.md — Slice 01: Cuenta + Registro de cafeína
-- RegistroDto
-- PlanHoyComponent
-- Plan: Sistema de diseño del Figma en la PWA
-- .obtenerPanel
+- DiarioController
+- CrearRutaDto
+- modulos/aptitud/aptitud.service.ts
+- CrearActualizarDiarioDto
 - jornada.ts
 - PRODUCT.md — CircaRuta
-- @nestjs/swagger
-- AreaDto
+- contracts/src/index.ts
+- areas.controller.ts
 - 1. Respaldos
 - CrearIngestaCafeinaBodyDto
 - sync-queue.ts
 - ConsultarResumenCafeinaDto
 - ngsw-config.spec.ts
 - lww-policy.ts
-- AuthService
+- mi-consumo.component.spec.ts
 - AptitudComponent
-- CafeinaService
-- 15. Gobernanza, alcance, riesgos y registro de cambios (T07 · v1.1)
+- CrearPerfilCronotipoDto
+- Roles
 - contracts/tsconfig.spec.json
-- .listar
+- LoginDto
 - CafeinaController
 - @angular/core
 - exportacion.service.ts
 - Escaneo OWASP ZAP baseline: 23 oct 2026
 - backup-bd.sh
 - restaurar-bd.sh
-- CrearAptitudDto
-- Checklist de seguridad RNF04
-- planes.service.ts
+- DiarioService
+- Resultado
+- OperacionesService
 - dotenv
-- mi-consumo.component.spec.ts
+- RutasService
 - Smoke test del piloto (v0.9.0-piloto)
-- .exportar
+- PlanHoyComponent
+- DiarioRespuestaDto
+- CafeinaService
 - Entorno
+- diario.component.ts
+- turnos.component.ts
 - pwa-e2e/tsconfig.json
-- Tareas: Sistema de diseño PWA
+- CrearUbicacionDto
+- AdminRutasComponent
+- RegistroDto
+- AuditInterceptor
 - Cuentas de prueba por rol (solo local y staging)
+- PrismaDiarioRepository
+- semaforo-aptitud.component.ts
 - app.module.ts
 - soporte.ts
-- identidad.ts
+- IngestaCafeinaRespuestaDto
+- AdminUnidadesComponent
+- UsuarioEliminadoCafeinaListener
+- CLAUDE.md — CircaRuta (Transporte Cueva S.A.C.)
+- ConsultarTurnosDto
+- TrabajadorResumenDto
 - domain/src/index.ts
-- usuarios-admin.controller.ts
+- UsuarioEliminadoOperacionesListener
+- auth.ts
 - 6. Restricciones
+- UsuarioEliminadoTrabajadorListener
+- IndicadoresComponent
+- PlataformaComponent
 
 ## God Nodes (most connected - your core abstractions)
-1. `@nestjs/common` - 96 edges
-2. `@angular/core` - 85 edges
-3. `PrismaService` - 68 edges
-4. `@angular/common` - 47 edges
-5. `OfflineStoreService` - 44 edges
-6. `UsuarioJwtPayload` - 44 edges
-7. `Roles()` - 37 edges
-8. `UsuarioActual` - 35 edges
-9. `@nestjs/swagger` - 35 edges
+1. `@nestjs/common` - 108 edges
+2. `@angular/core` - 87 edges
+3. `PrismaService` - 77 edges
+4. `@angular/common` - 49 edges
+5. `Roles()` - 45 edges
+6. `OfflineStoreService` - 44 edges
+7. `UsuarioJwtPayload` - 44 edges
+8. `@nestjs/swagger` - 43 edges
+9. `UsuarioActual` - 35 edges
 10. `@angular/router` - 33 edges
 
 ## Surprising Connections (you probably didn't know these)
@@ -187,23 +207,31 @@
   CLAUDE.md → apps/pwa/src/app/core/offline/outbox.service.ts
 - `Fase 2 — Componentes compartidos (dueño I4)` --references--> `ColorSemaforo`  [INFERRED]
   tasks/plan.md → libs/contracts/src/semaforo.ts
-- `Fase 2 — Componentes compartidos` --references--> `ColorSemaforo`  [INFERRED]
-  tasks/todo.md → libs/contracts/src/semaforo.ts
-- `1. Arquitectura y SOLID` --references--> `PrismaService`  [INFERRED]
-  CLAUDE.md → apps/api/src/prisma/prisma.service.ts
+- `4. Vertical slices (dueños de código)` --references--> `JwtAuthGuard`  [INFERRED]
+  CLAUDE.md → apps/api/src/modulos/plataforma/auth/jwt-auth.guard.ts
+- `6. Privacidad y seguridad (obligatorio · Ley N.° 29733)` --references--> `JwtAuthGuard`  [INFERRED]
+  CLAUDE.md → apps/api/src/modulos/plataforma/auth/jwt-auth.guard.ts
 
 ## Import Cycles
 - None detected.
 
-## Communities (161 total, 44 thin omitted)
+## Communities (198 total, 74 thin omitted)
 
-### Community 1 - "trabajador/diario.service.ts"
-Cohesion: 0.06
-Nodes (26): IngestaSyncHandler, SyncController, SyncHandlerRegistry, UnknownSyncHandlerError, SyncModule, InvalidSyncBatchError, FakeHandler, SyncOrchestratorService (+18 more)
+### Community 0 - "CrearUnidadDto"
+Cohesion: 0.07
+Nodes (10): ActualizarUnidadDto, ESTADOS_UNIDAD, CrearUnidadDto, ESTADOS_UNIDAD, UnidadesModule, UnidadesService, Paginado, ActualizarUnidadDto (+2 more)
 
-### Community 2 - "rmeq.ts"
-Cohesion: 0.14
-Nodes (10): CronotipoService, Pregunta, RmeqComponent, CategoriaCronotipo, PerfilCronotipoDto, RespuestasRmeq, RangoRmeq, clasificarCronotipo() (+2 more)
+### Community 1 - "sync.controller.ts"
+Cohesion: 0.07
+Nodes (25): IngestaSyncHandler, SyncController, SyncHandlerRegistry, UnknownSyncHandlerError, InvalidSyncBatchError, FakeHandler, SyncOrchestratorService, DiarioSyncHandler (+17 more)
+
+### Community 2 - "CategoriaCronotipo"
+Cohesion: 0.19
+Nodes (8): Pregunta, RmeqComponent, CategoriaCronotipo, RespuestasRmeq, RangoRmeq, clasificarCronotipo(), clasificarCronotipoDesdeRespuestas(), sumarRespuestasRmeq()
+
+### Community 3 - "registro.service.ts"
+Cohesion: 0.23
+Nodes (4): RegistroService, RegistroDto, UsuarioDto, argon2
 
 ### Community 4 - "api/src/main.ts"
 Cohesion: 0.33
@@ -229,7 +257,7 @@ Nodes (6): 6. Historias de usuario y criterios de aceptación, HU-01 · Crear cu
 Cohesion: 0.33
 Nodes (6): scripts, check:coverage-domain, check:lint, check:secrets, check:types, db:setup
 
-### Community 13 - "constantes.ts"
+### Community 13 - "Component"
 Cohesion: 0.17
 Nodes (22): CATEGORIA_RMEQ_SIN_RESPUESTA, CONDUCCION_MAX_ACUMULADA_H, CONDUCCION_MAX_DIURNA_H, CONDUCCION_MAX_NOCTURNA_H, CONDUCCION_VENTANA_H, CORTE_CAFEINA_ANTES_DORMIR_H, HORA_FIN_NOCTURNO, HORA_INICIO_NOCTURNO (+14 more)
 
@@ -253,17 +281,17 @@ Nodes (22): executor, options, name, command, commands, jestConfig, parallel, pr
 Cohesion: 0.11
 Nodes (8): GuiaInstalacionIosComponent, AnfitrionComponent, PushService, ResultadoSuscripcion, RUTA_POR_TIPO, AVISO_PUSH, PlanComponent, @angular/service-worker
 
-### Community 19 - "operaciones.service.ts"
-Cohesion: 0.16
-Nodes (7): MockDelegado, AptitudModule, AptitudService, OperacionesService, ConsultarDespachoResponse, TURNO_ASIGNADO, TurnoAsignadoEvento
+### Community 19 - "offline-store.service.ts"
+Cohesion: 0.17
+Nodes (8): DEFAULT_DB_NAME, DexieDb, DEXIE_DB_TOKEN, MockSessionProvider, SesionPrueba, ISessionProvider, dexie, fake-indexeddb
 
-### Community 22 - "modulos/cafeina/cafeina.service.ts"
-Cohesion: 0.09
-Nodes (11): HistorialService, DIARIO_REPOSITORY, DiarioService, IDiarioRepository, FakeDiarioRepository, aRespuesta(), PrismaDiarioRepository, CrearActualizarDiarioDto (+3 more)
-
-### Community 23 - "CLAUDE.md — CircaRuta (Transporte Cueva S.A.C.)"
+### Community 21 - "operaciones.controller.ts"
 Cohesion: 0.15
-Nodes (12): Estado, 0. Carga de contexto bajo demanda (no precargar), 11. Protocolo MCP de Notion (estado vivo), 12. CONSTRAINTS.md (límites duros), 13. graphify, 14. Sistema de diseño (fuente: Figma "Gestor Circadiano — Prototipo PWA"), 2. Stack, 3. Comandos (+4 more)
+Nodes (3): ActualizarTurnoDto, CrearTurnoDto, GESTIONAN_TURNOS
+
+### Community 22 - "modulos/historial/historial.service.ts"
+Cohesion: 0.23
+Nodes (3): HistorialService, DIARIO_REPOSITORY, HistorialRespuestaDto
 
 ### Community 24 - "compilerOptions"
 Cohesion: 0.15
@@ -277,13 +305,13 @@ Nodes (10): development, buildTarget, extractLicenses, optimization, sourceMap, 
 Cohesion: 0.14
 Nodes (13): dependsOn, executor, options, outputs, implicitDependencies, name, jestConfig, passWithNoTests (+5 more)
 
-### Community 27 - "turnos.component.ts"
-Cohesion: 0.08
-Nodes (14): ExcesoJornada, NOMBRES_DIA, TurnosComponent, rangoTurnoLima(), semanaDe(), sumarDias(), parametros(), TurnosService (+6 more)
+### Community 27 - "operaciones.dto.ts"
+Cohesion: 0.11
+Nodes (15): parametros(), TurnosService, ActualizarTurnoDto, ALERTA_AVISO_RELEVO, AsignacionSalidaDto, AsignarSalidaDto, AvisoRelevoEvento, CrearSalidaDto (+7 more)
 
 ### Community 28 - "modulos/cafeina/cafeina.service.ts"
-Cohesion: 0.16
-Nodes (6): BebidasController, CafeinaService, ParametroEditable, PARAMETROS_EDITABLES, ParametrosService, ResidualCafeinaRespuestaDto
+Cohesion: 0.15
+Nodes (6): BebidasController, CafeinaService, ParametroEditable, PARAMETROS_EDITABLES, ParametrosService, ZONA_HORARIA_EMPRESA
 
 ### Community 29 - "compilerOptions"
 Cohesion: 0.22
@@ -305,9 +333,9 @@ Nodes (16): angularCompilerOptions, enableI18nLegacyMessageIdFormat, strictInjec
 Cohesion: 0.29
 Nodes (7): command, cache, executor, inputs, options, outputs, prisma-generate
 
-### Community 34 - "sesion.service.ts"
-Cohesion: 0.09
-Nodes (15): PreferenciaTema, Tema, AuthService, decodificarJwt(), estaVigente(), PayloadJwt, SesionService, TokensGuardados (+7 more)
+### Community 34 - "@angular/router"
+Cohesion: 0.08
+Nodes (22): appConfig, PreferenciaTema, appRoutes, Tema, autenticadoGuard(), rolGuard(), estado, ruta (+14 more)
 
 ### Community 35 - "serve"
 Cohesion: 0.29
@@ -357,28 +385,28 @@ Nodes (6): options, assets, browser, inlineStyleLanguage, outputPath, styles
 Cohesion: 0.33
 Nodes (6): production, budgets, buildTarget, fileReplacements, outputHashing, serviceWorker
 
-### Community 48 - "@angular/router"
-Cohesion: 0.08
-Nodes (17): autenticadoGuard(), rolGuard(), estado, ruta, ConsentimientoComponent, consentimientoGuard(), FlujoRegistroService, IngresarComponent (+9 more)
+### Community 48 - "aptitud.component.ts"
+Cohesion: 0.06
+Nodes (24): ConsentimientoComponent, ESTILOS_FORMULARIO, IngresarComponent, escribir(), obtener(), CARGOS, MENSAJES, RANGOS_EDAD (+16 more)
 
 ### Community 49 - "ngsw-config.json"
 Cohesion: 0.40
 Nodes (4): assetGroups, dataGroups, index, $schema
 
+### Community 50 - "AuthService"
+Cohesion: 0.14
+Nodes (3): AuthController, AuthService, Publica()
+
 ### Community 54 - "api/tsconfig.json"
 Cohesion: 0.25
 Nodes (7): compilerOptions, esModuleInterop, extends, files, include, ../../tsconfig.base.json, references
 
-### Community 55 - "OperacionesController"
-Cohesion: 0.15
-Nodes (3): OperacionesController, rangoFechas(), Roles()
-
-### Community 56 - "ubicacion.service.ts"
-Cohesion: 0.16
-Nodes (10): UbicacionService, GeoService, CrearUbicacionDto, EVENTO_PLAN_GENERADO, EventoSolarDto, RecordatorioDelPlan, SedeEmpresa, TipoRecordatorioPlan (+2 more)
-
-### Community 57 - ".crearAptitud"
+### Community 56 - "planes.service.ts"
 Cohesion: 0.11
+Nodes (17): CronotipoService, aFecha(), aIso(), diaIso(), PlanesService, TurnoParaPlan, UbicacionService, GeoService (+9 more)
+
+### Community 57 - "NotificacionesController"
+Cohesion: 0.10
 Nodes (4): NotificacionesController, CrearSuscripcionPushDto, EncolarNotificacionDto, NotificacionRespuestaDto
 
 ### Community 58 - "overrides"
@@ -402,36 +430,44 @@ Cohesion: 0.25
 Nodes (7): Constraints, Enforced with numbers, Exceptions, Exceptions, Floor (always enforced, blocks immediately), Measured, not yet enforced, Not set up (and why)
 
 ### Community 63 - "parametros.controller.ts"
-Cohesion: 0.11
+Cohesion: 0.12
 Nodes (4): ActualizarParametroDto, ParametrosController, ActualizarParametroDto, ParametroSistemaDto
 
 ### Community 64 - "notificaciones.service.ts"
 Cohesion: 0.17
-Nodes (4): NotificacionesService, TurnoAsignadoNotificacionListener, @nestjs/schedule, web-push
+Nodes (6): NotificacionesService, TurnoAsignadoNotificacionListener, PlanGeneradoEvento, @nestjs/config, @nestjs/schedule, web-push
 
 ### Community 65 - "plan-hoy.component.ts"
-Cohesion: 0.08
-Nodes (11): ChipComponent, AnfitrionComponent, MicroTarjetaComponent, ALTURA_BARRA, dentro(), FORMATO_HORA, PlanHoyComponent, TipoBarra (+3 more)
+Cohesion: 0.13
+Nodes (9): ChipComponent, AnfitrionComponent, MicroTarjetaComponent, ALTURA_BARRA, dentro(), FORMATO_HORA, TipoBarra, tipoDeHora() (+1 more)
 
 ### Community 66 - "@nestjs/common"
-Cohesion: 0.08
-Nodes (16): UsuarioEliminadoCafeinaListener, UsuarioEliminadoCircadianoListener, AreasService, AuditInterceptor, RefrescoPayload, SECRETO, CAMPOS_ADMIN, UsuarioEliminadoTrabajadorListener (+8 more)
+Cohesion: 0.13
+Nodes (9): UsuarioEliminadoCircadianoListener, CAMPOS_ADMIN, PrismaService, TURNO_ASIGNADO, TurnoAsignadoEvento, USUARIO_ELIMINADO, UsuarioEliminadoEvento, @nestjs/common (+1 more)
 
 ### Community 67 - "2. Usuarios"
 Cohesion: 0.67
 Nodes (3): 2. Usuarios, Usuario principal: conductor (rol `trabajador`), Usuarios secundarios
 
 ### Community 68 - "cafeina.ts"
-Cohesion: 0.16
-Nodes (21): 4. Vertical slices (dueños de código), 9. Convenciones de nomenclatura, CafeinaActiva, calcularCafeinaActiva(), calcularHoraCorte(), ConsumoDia, residual(), resolverSemivida() (+13 more)
+Cohesion: 0.17
+Nodes (21): 4. Vertical slices (dueños de código), CafeinaActiva, calcularCafeinaActiva(), calcularHoraCorte(), ConsumoDia, IngestaCafeina, residual(), resolverSemivida() (+13 more)
 
-### Community 69 - "UsuariosService"
-Cohesion: 0.09
-Nodes (4): CuentaController, UsuariosAdminController, UsuariosService, TrabajadorResumenDto
+### Community 69 - "Auditable"
+Cohesion: 0.11
+Nodes (5): Rutas, Auditable, OpcionesAuditoria, CuentaController, UsuariosService
 
 ### Community 70 - "compilerOptions"
 Cohesion: 0.18
 Nodes (10): compilerOptions, module, moduleResolution, outDir, target, types, extends, files (+2 more)
+
+### Community 71 - "outbox.service.ts"
+Cohesion: 0.26
+Nodes (13): EnqueueOutboxInput, crearSesionOffline(), crearTransporteSync(), ESTADO_POR_RESULTADO, proveerOffline(), OPERACION, SESSION_PROVIDER_TOKEN, SYNC_TRANSPORT_TOKEN (+5 more)
+
+### Community 72 - "UnidadesController"
+Cohesion: 0.10
+Nodes (3): SalidasController, UnidadesController, UnidadDto
 
 ### Community 73 - "domain/tsconfig.lib.json"
 Cohesion: 0.22
@@ -444,10 +480,6 @@ Nodes (8): compilerOptions, module, moduleResolution, outDir, types, extends, in
 ### Community 75 - "targets"
 Cohesion: 0.25
 Nodes (8): configurations, defaultConfiguration, executor, outputs, executor, targets, build, lint
-
-### Community 76 - "circadiano.controller.ts"
-Cohesion: 0.10
-Nodes (5): ConsultarEventosSolaresDto, ConsultarFechaDto, CrearUbicacionDto, GenerarPlanDto, GenerarPlanDto
 
 ### Community 77 - "pwa/tsconfig.app.json"
 Cohesion: 0.25
@@ -465,55 +497,59 @@ Nodes (4): Checklist de Verificación y Calidad, Descripción, Notas Adicionales
 Cohesion: 0.29
 Nodes (7): jestConfig, passWithNoTests, test, dependsOn, executor, options, outputs
 
-### Community 81 - "circadiano.spec.ts"
+### Community 81 - "PlanDiarioDto"
 Cohesion: 0.18
-Nodes (7): ConfiguracionMotor, ParametrosTurno, CFG, SOLAR_ICA, TURNO_DIURNO, TURNO_NOCTURNO, fast-check
+Nodes (7): ConsumoItem, horaLima(), mensajeCafeinaActiva(), INICIAL_DIA, MiConsumoComponent, NOMBRE_DIA, PlanDiarioDto
 
 ### Community 82 - "typecheck"
 Cohesion: 0.29
 Nodes (7): commands, parallel, typecheck, cache, executor, inputs, options
 
 ### Community 83 - "circadiano.ts"
-Cohesion: 0.19
-Nodes (19): calcularPlanLocal(), TipoTurnoPlan, addH(), addMin(), aIso(), aPlanDiarioDto(), calcularCorteCafeina(), DELTA_CRONOTIPO_MIN (+11 more)
-
-### Community 85 - "ColorSemaforo"
-Cohesion: 0.31
-Nodes (7): FilaAptitud, CrearAptitudResponse, EvaluacionDespacho, IAptitud, MotivoAptitud, ColorSemaforo, ResultadoAptitudPresalida
+Cohesion: 0.11
+Nodes (27): calcularPlanLocal(), TipoTurnoPlan, addH(), addMin(), aIso(), aPlanDiarioDto(), calcularCorteCafeina(), ConfiguracionMotor (+19 more)
 
 ### Community 86 - "test"
 Cohesion: 0.33
 Nodes (6): jestConfig, tsConfig, test, executor, options, outputs
 
-### Community 87 - "salud.controller.ts"
-Cohesion: 0.13
-Nodes (5): PrismaHealthIndicator, SaludController, SaludModule, @nestjs/terminus, @nestjs/throttler
+### Community 87 - "auth.e2e.spec.ts"
+Cohesion: 0.11
+Nodes (7): PruebaController, SECRETO, PrismaHealthIndicator, SaludController, SaludModule, @nestjs/terminus, @nestjs/throttler
 
 ### Community 88 - "configurations"
 Cohesion: 0.40
 Nodes (5): development, production, buildTarget, buildTarget, configurations
 
+### Community 89 - "BebidaDto"
+Cohesion: 0.16
+Nodes (3): CafeinaComponent, BEBIDAS, BebidaDto
+
 ### Community 90 - "paginas/cafeina/cafeina.service.ts"
-Cohesion: 0.07
-Nodes (34): CafeinaComponent, Icono, ICONOS, BEBIDAS, aFechaReciente(), aItemLocal(), CafeinaService, ConsumoItem (+26 more)
+Cohesion: 0.13
+Nodes (18): Icono, ICONOS, aFechaReciente(), aItemLocal(), errorRegistro(), esperarConTope(), fechaLima(), FORMATO_HORA (+10 more)
 
 ### Community 94 - "outbox.service.spec.ts"
-Cohesion: 0.08
-Nodes (29): CONNECTIVITY_PROVIDER_TOKEN, IConnectivityProvider, MockSessionProvider, CLOCK_TOKEN, IClock, IOutboxRetryScheduler, OUTBOX_RETRY_POLICY_TOKEN, OUTBOX_RETRY_SCHEDULER_TOKEN (+21 more)
+Cohesion: 0.11
+Nodes (12): CONNECTIVITY_PROVIDER_TOKEN, IConnectivityProvider, CLOCK_TOKEN, IClock, IOutboxRetryScheduler, OUTBOX_RETRY_POLICY_TOKEN, OUTBOX_RETRY_SCHEDULER_TOKEN, OutboxRetryPolicy (+4 more)
+
+### Community 95 - "UsuarioActual"
+Cohesion: 0.22
+Nodes (3): CircadianoController, UsuarioActual, PerfilCronotipoDto
 
 ### Community 96 - "Staging del piloto"
 Cohesion: 0.29
 Nodes (6): Pasos que requieren una persona (cuentas), Pendiente conocido, Resumen, Rollback, Staging del piloto, Verificacion (despues del despliegue)
 
 ### Community 97 - "modulos/indicadores/indicadores.service.ts"
-Cohesion: 0.12
-Nodes (9): IndicadoresController, IndicadoresModule, AdherenciaRow, CafeinaRow, DescansoRow, IndicadoresPanelData, IndicadoresService, UniqueUserRow (+1 more)
+Cohesion: 0.06
+Nodes (19): IndicadoresController, IndicadoresModule, AdherenciaRow, CafeinaRow, DescansoRow, IndicadoresPanelData, IndicadoresService, UniqueUserRow (+11 more)
 
 ### Community 98 - "diario/diario.service.ts"
-Cohesion: 0.19
-Nodes (7): aPayloadDiario(), DiarioService, EstadoGuardadoDiario, FormularioDiario, FORMULARIO, ConsultaDiarioFiltroDto, DiarioSyncPayload
+Cohesion: 0.29
+Nodes (6): aPayloadDiario(), DiarioService, EstadoGuardadoDiario, FormularioDiario, FORMULARIO, DiarioSyncPayload
 
-### Community 99 - "DiarioController"
+### Community 99 - "Plan: Sistema de diseño del Figma en la PWA"
 Cohesion: 0.22
 Nodes (8): Contexto, Dependencias, Fase 1 — Fundamentos, Fase 2 — Componentes compartidos (dueño I4), Fase 3 — Pantallas (en paralelo tras Checkpoint 2), Plan: Sistema de diseño del Figma en la PWA, Preguntas abiertas, Riesgos
 
@@ -521,13 +557,13 @@ Nodes (8): Contexto, Dependencias, Fase 1 — Fundamentos, Fase 2 — Componente
 Cohesion: 0.17
 Nodes (12): 1. Principios, 2. Referencias y qué tomamos de cada una, 3.1 Tema claro (igual a §14, con dos correcciones de contraste), 3.2 Modo nocturno de bajo brillo **Δ §14**, 3. Color, 4. Tipografía, 5. Espaciado, forma y tamaño táctil, 6. Patrones clave (+4 more)
 
-### Community 104 - "ExportacionController"
-Cohesion: 0.12
-Nodes (4): ExportacionController, ExportacionService, filas(), generalizarCuasiIdentificador()
+### Community 104 - "rutas.controller.ts"
+Cohesion: 0.17
+Nodes (3): ActualizarRutaDto, RutasModule, ActualizarRutaDto
 
-### Community 105 - "plan.service.ts"
-Cohesion: 0.19
-Nodes (8): OrigenPlan, DESFASE_LIMA_H, SEDES_EMPRESA, VERSION_ALGORITMO_PLAN, calcularEventosSolares(), EventosSolares, fechaLima(), suncalc
+### Community 105 - "solar.ts"
+Cohesion: 0.25
+Nodes (4): DESFASE_LIMA_H, EventosSolares, fechaLima(), suncalc
 
 ### Community 107 - "pwa-e2e/project.json"
 Cohesion: 0.14
@@ -537,45 +573,49 @@ Nodes (14): executor, options, implicitDependencies, name, command, projectType,
 Cohesion: 0.33
 Nodes (6): fonts, scripts, styles, optimization, inlineCritical, minify
 
-### Community 110 - "Auditable"
-Cohesion: 0.23
-Nodes (4): Rutas, Auditable, OpcionesAuditoria, ROLES_PERMITIDOS
+### Community 110 - "UsuarioJwtPayload"
+Cohesion: 0.17
+Nodes (12): SEGUNDOS_POR_UNIDAD, segundosDeExpira(), BASE, validarEntorno(), AuthModule, RefrescoPayload, ES_PUBLICA, ROLES_PERMITIDOS (+4 more)
 
-### Community 111 - "ConsultarEventosSolaresDto"
-Cohesion: 0.29
-Nodes (8): AptitudPresalidaInvalidaError, calcularAptitudPresalida(), colorDivulgableAlDespachador(), EntradaAptitudPresalida, exigirFinito(), SOMNOLENCIA_MAX, SOMNOLENCIA_MIN, base
+### Community 111 - "domain/src/aptitud.ts"
+Cohesion: 0.22
+Nodes (10): MotivoAptitud, AptitudPresalidaInvalidaError, calcularAptitudPresalida(), colorDivulgableAlDespachador(), EntradaAptitudPresalida, exigirFinito(), ResultadoAptitudPresalida, SOMNOLENCIA_MAX (+2 more)
 
 ### Community 112 - "aptitud-cp12.e2e.spec.ts"
-Cohesion: 0.15
-Nodes (15): ConsultaAptitud, USUARIOS, tokens, SECRETO, AuthModule, JwtAuthGuard, ES_PUBLICA, RolesGuard (+7 more)
+Cohesion: 0.14
+Nodes (15): MockDelegado, ConsultaAptitud, FilaAptitud, USUARIOS, tokens, SECRETO, JwtAuthGuard, RolesGuard (+7 more)
 
-### Community 114 - "Auditoría de release — 2026-10-25"
-Cohesion: 0.17
-Nodes (10): 6. Privacidad y seguridad (obligatorio · Ley N.° 29733), 1. Módulos y dueños, 2–4. Matriz de requerimientos y diagnóstico, 3. Verificación técnica, 5–6. Operaciones Notion aplicadas, Auditoría de release — 2026-10-25, Deuda técnica transversal, Pendientes manuales (+2 more)
+### Community 114 - "salidas.controller.ts"
+Cohesion: 0.08
+Nodes (5): AsignarSalidaDto, CrearSalidaDto, GESTIONAN_SALIDAS, SalidasModule, SalidasService
 
-### Community 115 - "auth.interceptor.ts"
-Cohesion: 0.27
-Nodes (8): appConfig, appRoutes, authInterceptor(), conToken(), esDeLaApi(), esPublica(), RUTAS_PUBLICAS, @angular/platform-browser
+### Community 115 - "app/auth/auth.service.ts"
+Cohesion: 0.23
+Nodes (8): authInterceptor(), conToken(), esDeLaApi(), esPublica(), RUTAS_PUBLICAS, AuthService, AuthTokens, LoginDto
 
 ### Community 116 - "SPEC.md — Slice 01: Cuenta + Registro de cafeína"
 Cohesion: 0.18
 Nodes (11): 0. Cómo usar este documento, 10. Pruebas, 11. Estado y Definición de terminado, 1. Objetivo, 2. Alcance, 3. Convenciones, 4. Catálogos, 5. Modelo de datos (+3 more)
 
-### Community 120 - ".obtenerPanel"
-Cohesion: 0.29
-Nodes (6): IconoPestana, INICIO_POR_ROL, Pestana, PESTANAS_POR_ROL, PESTANAS_TRABAJADOR, pestanasDe()
+### Community 119 - "modulos/aptitud/aptitud.service.ts"
+Cohesion: 0.06
+Nodes (17): AptitudController, AptitudModule, AptitudService, CrearAptitudDto, calcularHorasSuenoEnVentana(), OperacionesModule, ConsultarDespachoRequest, ConsultarDespachoResponse (+9 more)
 
 ### Community 121 - "jornada.ts"
-Cohesion: 0.27
-Nodes (9): BloqueConduccion, detectarTurnoNocturno(), horaLima(), horasEnVentana(), ValidacionDescansoResultado, ValidacionJornadaInput, ValidacionJornadaResultado, validarDescansoMinimo() (+1 more)
+Cohesion: 0.16
+Nodes (13): AvisoRelevoInput, AvisoRelevoResultado, BloqueConduccion, detectarTurnoNocturno(), horaLima(), horasEnVentana(), LimitesJornada, ValidacionDescansoResultado (+5 more)
 
 ### Community 122 - "PRODUCT.md — CircaRuta"
 Cohesion: 0.17
 Nodes (12): 1. Propósito, 3. Contexto de uso, 4. Tareas clave (por orden de importancia), 5. Voz y tono, 7. Gestión del proyecto, 8. Evidencia y supuestos, 9. Cómo saber si funciona `[POR CONFIRMAR metas]`, Evidence on Hand (+4 more)
 
-### Community 123 - "@nestjs/swagger"
-Cohesion: 0.15
-Nodes (6): ActualizarTurnoDto, ConsultarTurnosDto, GESTIONAN_TURNOS, class-transformer, class-validator, @nestjs/swagger
+### Community 123 - "contracts/src/index.ts"
+Cohesion: 0.12
+Nodes (7): GenerarPlanDto, ConsultarHistorialDto, EstadoConfirmacionContrato, GenerarPlanDto, class-transformer, class-validator, @nestjs/swagger
+
+### Community 124 - "areas.controller.ts"
+Cohesion: 0.18
+Nodes (3): AreasController, AreasService, AreaDto
 
 ### Community 125 - "1. Respaldos"
 Cohesion: 0.25
@@ -593,45 +633,49 @@ Nodes (4): CompiledNgswJson, config, DataGroup, NgswConfig
 Cohesion: 0.39
 Nodes (6): LwwComparisonInput, LwwResolutionAction, LwwResolutionResult, parseTimestamp(), resolverConflictoLww(), sonPayloadsEquivalentes()
 
-### Community 134 - "15. Gobernanza, alcance, riesgos y registro de cambios (T07 · v1.1)"
-Cohesion: 0.29
-Nodes (7): 15. Gobernanza, alcance, riesgos y registro de cambios (T07 · v1.1), Fuera de alcance, Matriz de riesgos, Modelo de datos ERD07+ (SC-07 a SC-10), Registro de cambios (Changelog), Reglas actualizadas y nuevas (T02–T06, SC-07–SC-10), Roles operativos y visibilidad (T02 / SC-07)
+### Community 131 - "mi-consumo.component.spec.ts"
+Cohesion: 0.24
+Nodes (6): resumenLocal(), AHORA, conConsumo(), EN_COLA, ENVIADO, PlanService
 
 ### Community 135 - "contracts/tsconfig.spec.json"
 Cohesion: 0.25
 Nodes (7): compilerOptions, module, outDir, types, extends, include, ./tsconfig.json
 
 ### Community 137 - "CafeinaController"
-Cohesion: 0.12
-Nodes (7): CafeinaController, PruebaController, UsuarioActual, 1. Arquitectura y SOLID, UsuarioJwtPayload, CrearIngestaCafeinaDto, IngestaCafeinaRespuestaDto
+Cohesion: 0.14
+Nodes (3): CafeinaController, 9. Convenciones de nomenclatura, ResidualCafeinaRespuestaDto
 
 ### Community 138 - "@angular/core"
-Cohesion: 0.11
-Nodes (13): crearJwtPrueba(), AdminParametrosComponent, NOMBRE_CATEGORIA, PREGUNTAS_RMEQ, IndicadoresService, PanelIndicadoresResponse, PlataformaComponent, montar() (+5 more)
+Cohesion: 0.14
+Nodes (10): AdminParametrosComponent, NOMBRE_CATEGORIA, PREGUNTAS_RMEQ, IndicadoresService, PanelIndicadoresResponse, RUTA, T01, environment (+2 more)
 
 ### Community 139 - "exportacion.service.ts"
-Cohesion: 0.15
-Nodes (10): aCsv(), celda(), COLUMNAS_SQL, FilaExportacion, FORMATO, CODIGOS_INDICADOR, ColumnaExportacion, COLUMNAS_EXPORTACION (+2 more)
+Cohesion: 0.11
+Nodes (13): aCsv(), celda(), COLUMNAS_SQL, ExportacionService, FilaExportacion, FORMATO, filas(), CODIGOS_INDICADOR (+5 more)
 
 ### Community 140 - "Escaneo OWASP ZAP baseline: 23 oct 2026"
 Cohesion: 0.40
 Nodes (4): API: `https://ritmo-circadiano.onrender.com`, Escaneo OWASP ZAP baseline: 23 oct 2026, Pendiente, PWA: `https://ritmo-circadiano-pwa.lenin7777-lt.workers.dev`
 
-### Community 144 - "CrearAptitudDto"
-Cohesion: 0.20
-Nodes (3): CrearAptitudDto, calcularHorasSuenoEnVentana(), CrearAptitudRequest
+### Community 145 - "Resultado"
+Cohesion: 0.50
+Nodes (3): Checklist de seguridad RNF04, Como repetir la revision, Resultado
 
-### Community 146 - "planes.service.ts"
-Cohesion: 0.12
-Nodes (10): CircadianoModule, aFecha(), aIso(), diaIso(), PlanesService, TurnoParaPlan, TurnoAsignadoListener, PlanDiarioDto (+2 more)
+### Community 146 - "OperacionesService"
+Cohesion: 0.16
+Nodes (3): TurnoAsignadoListener, OperacionesService, rangoFechas()
 
 ### Community 150 - "Smoke test del piloto (v0.9.0-piloto)"
 Cohesion: 0.22
 Nodes (8): 0. Previo, 1. Instalacion, 2. Recorrido (RF01 → RF11), 3. Offline (RNF03), 4. Notificaciones (RF10), 5. Seguridad minima, Resultado y release, Smoke test del piloto (v0.9.0-piloto)
 
-### Community 151 - ".exportar"
-Cohesion: 0.40
-Nodes (4): Fase 1 — Fundamentos, Fase 2 — Componentes compartidos, Fase 3 — Pantallas, Tareas: Sistema de diseño PWA
+### Community 153 - "DiarioRespuestaDto"
+Cohesion: 0.43
+Nodes (3): IDiarioRepository, FakeDiarioRepository, DiarioRespuestaDto
+
+### Community 157 - "turnos.component.ts"
+Cohesion: 0.54
+Nodes (5): ExcesoJornada, NOMBRES_DIA, rangoTurnoLima(), semanaDe(), sumarDias()
 
 ### Community 158 - "pwa-e2e/tsconfig.json"
 Cohesion: 0.29
@@ -642,24 +686,28 @@ Cohesion: 0.50
 Nodes (3): Cuentas de prueba por rol (solo local y staging), Permisos esperados (verificados contra la API), Staging (Render)
 
 ### Community 166 - "app.module.ts"
-Cohesion: 0.10
-Nodes (12): SEGUNDOS_POR_UNIDAD, segundosDeExpira(), BASE, validarEntorno(), CafeinaModule, HistorialModule, NotificacionesModule, OperacionesModule (+4 more)
+Cohesion: 0.15
+Nodes (8): CafeinaModule, CircadianoModule, HistorialModule, NotificacionesModule, PlataformaModule, SyncModule, TrabajadorModule, PrismaModule
 
 ### Community 167 - "soporte.ts"
 Cohesion: 0.20
 Nodes (12): contarOutbox(), crearCuentaEIngresar(), generarFechasLima(), leerOutbox(), obtenerAccessToken(), OperacionOutbox, claveDe(), correoDe() (+4 more)
 
-### Community 171 - "identidad.ts"
-Cohesion: 0.13
-Nodes (19): 10. Flujo Git y validación pre-PR, Arquitectura de produccion, Calendario, Despliegue a produccion (dom 22 nov 2026), Ensayo (vie 20 nov), Migraciones, Paso a paso del dia (👤), Rollback (+11 more)
+### Community 168 - "IngestaCafeinaRespuestaDto"
+Cohesion: 0.70
+Nodes (3): 1. Arquitectura y SOLID, CrearIngestaCafeinaDto, IngestaCafeinaRespuestaDto
+
+### Community 171 - "CLAUDE.md — CircaRuta (Transporte Cueva S.A.C.)"
+Cohesion: 0.06
+Nodes (38): Estado, 0. Carga de contexto bajo demanda (no precargar), 10. Flujo Git y validación pre-PR, 11. Protocolo MCP de Notion (estado vivo), 12. CONSTRAINTS.md (límites duros), 13. graphify, 14. Sistema de diseño (fuente: Figma "Gestor Circadiano — Prototipo PWA"), 15. Gobernanza, alcance, riesgos y registro de cambios (T07 · v1.1) (+30 more)
 
 ### Community 174 - "domain/src/index.ts"
-Cohesion: 0.06
-Nodes (27): ESTILOS_FORMULARIO, ESTADOS, SemaforoAptitudComponent, AnfitrionComponent, TarjetaComponent, IdPaso, MENSAJE_POR_ESTADO, Paso (+19 more)
+Cohesion: 0.10
+Nodes (17): AptitudService, fechaLocal(), AHORA, DespachoAptitudComponent, MENSAJE_POR_ESTADO, OrigenPlan, planServidor, turno (+9 more)
 
-### Community 177 - "usuarios-admin.controller.ts"
-Cohesion: 0.17
-Nodes (8): ActualizarUsuarioAdminDto, ActualizarUsuarioAdminDto, ESTADOS_USUARIO, EstadoUsuario, RegistroDto, UsuarioDto, Rol, ROLES
+### Community 177 - "auth.ts"
+Cohesion: 0.09
+Nodes (8): ActualizarUsuarioAdminDto, UsuariosAdminController, ActualizarUsuarioAdminDto, ESTADOS_USUARIO, EstadoUsuario, RefrescarTokenDto, UsuarioAdminDto, ROLES
 
 ### Community 179 - "6. Restricciones"
 Cohesion: 0.40
@@ -667,23 +715,23 @@ Nodes (5): 6. Restricciones, Accesibilidad, Calendario, Privacidad, Técnicas
 
 ## Knowledge Gaps
 - **66 isolated node(s):** `./tsconfig.json`, `../../tsconfig.base.json`, `../../tsconfig.base.json`, `../../tsconfig.base.json`, `./tsconfig.json` (+61 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 1138 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **44 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 1247 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **74 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `@angular/core` connect `@angular/core` to `plan-hoy.component.ts`, `sesion.service.ts`, `diario/diario.service.ts`, `plan.service.ts`, `historial.component.ts`, `domain/src/index.ts`, `@angular/router`, `push.service.ts`, `auth.interceptor.ts`, `paginas/cafeina/cafeina.service.ts`, `turnos.component.ts`, `package.json`, `outbox.service.spec.ts`?**
-  _High betweenness centrality (0.083) - this node is a cross-community bridge._
+- **Why does `@nestjs/common` connect `@nestjs/common` to `CrearUnidadDto`, `sync.controller.ts`, `registro.service.ts`, `api/src/main.ts`, `exportacion.service.ts`, `DiarioService`, `operaciones.controller.ts`, `modulos/historial/historial.service.ts`, `DiarioRespuestaDto`, `modulos/cafeina/cafeina.service.ts`, `app.module.ts`, `planes.service.ts`, `package.json`, `notificaciones.service.ts`, `Auditable`, `auth.e2e.spec.ts`, `modulos/indicadores/indicadores.service.ts`, `rutas.controller.ts`, `UsuarioJwtPayload`, `aptitud-cp12.e2e.spec.ts`, `salidas.controller.ts`, `modulos/aptitud/aptitud.service.ts`, `CrearActualizarDiarioDto`, `contracts/src/index.ts`, `areas.controller.ts`?**
+  _High betweenness centrality (0.070) - this node is a cross-community bridge._
 - **What connects `./tsconfig.json`, `../../tsconfig.base.json`, `../../tsconfig.base.json` to the rest of the system?**
   _66 weakly-connected nodes found - possible documentation gaps or missing edges._
-- **Should `trabajador/diario.service.ts` be split into smaller, more focused modules?**
-  _Cohesion score 0.06351236146632566 - nodes in this community are weakly interconnected._
-- **Why does `@nestjs/common` connect `@nestjs/common` to `trabajador/diario.service.ts`, `rmeq.ts`, `api/src/main.ts`, `exportacion.service.ts`, `planes.service.ts`, `operaciones.service.ts`, `modulos/cafeina/cafeina.service.ts`, `modulos/cafeina/cafeina.service.ts`, `app.module.ts`, `ubicacion.service.ts`, `package.json`, `parametros.controller.ts`, `notificaciones.service.ts`, `circadiano.controller.ts`, `salud.controller.ts`, `modulos/indicadores/indicadores.service.ts`, `Auditable`, `aptitud-cp12.e2e.spec.ts`, `@nestjs/swagger`?**
-  _High betweenness centrality (0.052) - this node is a cross-community bridge._
-- **Should `rmeq.ts` be split into smaller, more focused modules?**
-  _Cohesion score 0.14333333333333334 - nodes in this community are weakly interconnected._
-- **Why does `UsuarioJwtPayload` connect `CafeinaController` to `trabajador/diario.service.ts`, `AuthService`, `operaciones.service.ts`, `modulos/cafeina/cafeina.service.ts`, `modulos/cafeina/cafeina.service.ts`, `sesion.service.ts`, `usuarios-admin.controller.ts`, `AptitudService`, `OperacionesController`, `.crearAptitud`, `notificaciones.service.ts`, `@nestjs/common`, `UsuariosService`, `circadiano.controller.ts`, `AuthController`, `PlanDiarioDto`, `aptitud-cp12.e2e.spec.ts`, `RegistroDto`, `Plan: Sistema de diseño del Figma en la PWA`, `@nestjs/swagger`?**
-  _High betweenness centrality (0.042) - this node is a cross-community bridge._
+- **Should `CrearUnidadDto` be split into smaller, more focused modules?**
+  _Cohesion score 0.07195121951219512 - nodes in this community are weakly interconnected._
+- **Why does `@angular/core` connect `@angular/core` to `mi-consumo.component.spec.ts`, `push.service.ts`, `offline-store.service.ts`, `diario.component.ts`, `turnos.component.ts`, `@angular/router`, `semaforo-aptitud.component.ts`, `historial.component.ts`, `domain/src/index.ts`, `aptitud.component.ts`, `package.json`, `plan-hoy.component.ts`, `outbox.service.ts`, `PlanDiarioDto`, `BebidaDto`, `paginas/cafeina/cafeina.service.ts`, `outbox.service.spec.ts`, `diario/diario.service.ts`, `app/auth/auth.service.ts`?**
+  _High betweenness centrality (0.060) - this node is a cross-community bridge._
+- **Should `sync.controller.ts` be split into smaller, more focused modules?**
+  _Cohesion score 0.06806526806526807 - nodes in this community are weakly interconnected._
+- **Why does `Roles()` connect `Roles` to `CrearUnidadDto`, `sync.controller.ts`, `CafeinaController`, `operaciones.controller.ts`, `CLAUDE.md — Gestor Web Circadiano (Transporte Cueva S.A.C.)`, `.importarTurnos`, `modulos/cafeina/cafeina.service.ts`, `TrabajadorResumenDto`, `auth.ts`, `circadiano.ts`, `planes.service.ts`, `NotificacionesController`, `parametros.controller.ts`, `UnidadesController`, `.getMe`, `auth.e2e.spec.ts`, `UsuarioActual`, `modulos/indicadores/indicadores.service.ts`, `ConfirmarTurnoDto`, `rutas.controller.ts`, `UsuarioJwtPayload`, `DiarioController`, `modulos/aptitud/aptitud.service.ts`, `CrearActualizarDiarioDto`, `contracts/src/index.ts`?**
+  _High betweenness centrality (0.037) - this node is a cross-community bridge._
 - **Should `dependencies` be split into smaller, more focused modules?**
   _Cohesion score 0.06060606060606061 - nodes in this community are weakly interconnected._

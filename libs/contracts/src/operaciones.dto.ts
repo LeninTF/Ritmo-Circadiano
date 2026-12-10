@@ -7,11 +7,39 @@ export interface TrabajadorResumenDto {
 
 export interface RutaDto {
   id: string;
+  codigo?: string | null;
   origen: string;
   destino: string;
+  paradas?: string | null;
+  distanciaKm: number;
   duracionEstimadaHoras: number;
+  esNocturno: boolean;
   activa: boolean;
+  creadoEn?: string;
+  actualizadoEn?: string;
 }
+
+export interface CrearRutaDto {
+  codigo?: string;
+  origen: string;
+  destino: string;
+  paradas?: string;
+  distanciaKm: number;
+  duracionEstimadaHoras: number;
+  esNocturno?: boolean;
+}
+
+export interface ActualizarRutaDto {
+  codigo?: string;
+  origen?: string;
+  destino?: string;
+  paradas?: string;
+  distanciaKm?: number;
+  duracionEstimadaHoras?: number;
+  esNocturno?: boolean;
+  activa?: boolean;
+}
+
 
 export interface TurnoDto {
   id: string;
@@ -74,3 +102,61 @@ export interface ImportarTurnosRespuestaDto {
   importados: number;
   errores: { linea: number; motivo: string }[];
 }
+export type EstadoSalida = 'programada' | 'en_curso' | 'completada' | 'cancelada';
+export type RolConductorSalida = 'piloto' | 'copiloto';
+
+export interface AsignacionSalidaDto {
+  id: string;
+  idSalida: string;
+  idUsuario: string;
+  rol: RolConductorSalida;
+  usuario?: {
+    id: string;
+    codigoParticipante: string;
+    cargo?: string | null;
+  };
+  creadoEn?: string;
+  actualizadoEn?: string;
+}
+
+export interface SalidaDto {
+  id: string;
+  idRuta: string;
+  idUnidad: string;
+  fechaProgramada: string;
+  inicioProgramado: string;
+  finProgramado: string;
+  estado: EstadoSalida;
+  completa: boolean;
+  ruta?: RutaDto;
+  unidad?: any;
+  asignaciones?: AsignacionSalidaDto[];
+  creadoEn?: string;
+  actualizadoEn?: string;
+}
+
+export interface CrearSalidaDto {
+  idRuta: string;
+  idUnidad: string;
+  fechaProgramada: string;
+  inicioProgramado: string;
+  finProgramado: string;
+  estado?: EstadoSalida;
+}
+
+export interface AsignarSalidaDto {
+  idUsuarioPiloto: string;
+  idUsuarioCopiloto: string;
+}
+export const ALERTA_AVISO_RELEVO = 'AlertaAvisoRelevo';
+
+export interface AvisoRelevoEvento {
+  idSalida: string;
+  idPiloto: string;
+  idCopiloto: string;
+  horasConduccionActuales: number;
+  minutosRestantes: number;
+  esNocturno: boolean;
+}
+
+
