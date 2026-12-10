@@ -30,12 +30,27 @@
     @default {
       @if (turno(); as t) {
         <div class="detalle-turno">
+          <div class="fila-info"><span class="etiqueta">Salida</span><span class="valor-destacado">{{ salidaWhatsApp() || formatearFechaLegible(t.fecha) + ' ' + extraerHoraHHmm(t.inicioProgramado) }}</span></div>
           <div class="fila-info"><span class="etiqueta">Fecha</span><span class="valor-destacado">{{ formatearFechaLegible(t.fecha) }}</span></div>
           <div class="fila-info"><span class="etiqueta">Horario Programado</span><span class="valor">{{ extraerHoraHHmm(t.inicioProgramado) }} – {{ extraerHoraHHmm(t.finProgramado) }} @if(t.esNocturno){<span class="chip-nocturno">🌙 Nocturno</span>}</span></div>
           @if (t.estadoConfirmacion === 'corregido' || t.horaInicioReal) {
             <div class="fila-info corregido-info"><span class="etiqueta">Horario Real</span><span class="valor valor-ok">{{ extraerHoraHHmm(t.horaInicioReal || null) }} – {{ extraerHoraHHmm(t.horaFinReal || null) }}</span></div>
           }
         </div>
+
+        @if (enlaceWhatsApp().url) {
+          <a class="btn btn-whatsapp" [href]="enlaceWhatsApp().url" target="_blank" rel="noopener noreferrer" aria-label="Contactar al despachador por WhatsApp sobre la salida y la unidad">
+            Contactar al despachador por WhatsApp
+          </a>
+        } @else {
+          <p class="aviso-whatsapp" role="status">
+            @switch (enlaceWhatsApp().motivo) {
+              @case ('telefono_invalido') { Contacto por WhatsApp no disponible. }
+              @case ('salida_no_disponible') { Contacto por WhatsApp no disponible: falta identificar la salida. }
+              @case ('unidad_no_disponible') { Contacto por WhatsApp no disponible: falta identificar la unidad. }
+            }
+          </p>
+        }
 
         @if (!modoCorreccion()) {
           <div class="acciones-turno">

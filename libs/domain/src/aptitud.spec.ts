@@ -146,3 +146,15 @@ describe('colorDivulgableAlDespachador (RN10)', () => {
     },
   );
 });
+
+describe('calcularAptitudPresalida con umbrales inyectados', () => {
+  it('ambarMinH = 6 convierte 5.5 h de rojo en ambar', () => {
+    expect(calcularAptitudPresalida({ horasSueno24h: 5.5, somnolencia: 1 }).color).toBe('ambar');
+    expect(calcularAptitudPresalida({ horasSueno24h: 5.5, somnolencia: 1, umbrales: { ambarMinH: 6 } }).color).toBe('rojo');
+  });
+
+  it('rojoSomnolenciaMin = 5 deja la somnolencia 4 sin pasar a rojo', () => {
+    expect(calcularAptitudPresalida({ horasSueno24h: 8, somnolencia: 4 }).color).toBe('rojo');
+    expect(calcularAptitudPresalida({ horasSueno24h: 8, somnolencia: 4, umbrales: { rojoSomnolenciaMin: 5 } }).color).toBe('verde');
+  });
+});

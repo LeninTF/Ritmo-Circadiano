@@ -17,6 +17,8 @@ export const CONDUCCION_MAX_NOCTURNA_H = 4;
 export const CONDUCCION_MAX_DIURNA_H = 5;
 export const CONDUCCION_MAX_ACUMULADA_H = 10;
 export const CONDUCCION_VENTANA_H = 24;
+/** Descanso minimo entre turnos sucesivos (h). */
+export const DESCANSO_MIN_H_DEFECTO = 11;
 /** Tramo nocturno: 22:00 a 05:59, es decir hora >= 22 u hora < 6. */
 export const HORA_INICIO_NOCTURNO = 22;
 export const HORA_FIN_NOCTURNO = 6;

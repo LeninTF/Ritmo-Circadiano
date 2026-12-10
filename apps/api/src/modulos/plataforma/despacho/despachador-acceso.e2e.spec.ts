@@ -1,3 +1,4 @@
+import { ConsentimientoService } from '../consentimiento';
 import { randomBytes, randomUUID } from 'node:crypto';
 import { Logger, ValidationPipe, type INestApplication } from '@nestjs/common';
 import { APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
@@ -119,6 +120,8 @@ describe('T08 · Rol despachador: RBAC (403), estado operativo, reasignacion y a
       ],
       providers: [
         DespachoService,
+        // RN11: el guard de consentimiento se prueba en consentimiento.service.spec.ts.
+        { provide: ConsentimientoService, useValue: { estado: () => Promise.resolve({ vigente: true }) } },
         { provide: PrismaService, useValue: prismaMock },
         { provide: PROVEEDOR_ESTADO_OPERATIVO, useValue: proveedorMock },
         { provide: ParametrosService, useValue: { listar: jest.fn(), actualizar: jest.fn() } },
@@ -162,7 +165,7 @@ describe('T08 · Rol despachador: RBAC (403), estado operativo, reasignacion y a
           idTrabajadorOriginal: ID_TRABAJADOR_ROJO,
           idTrabajadorReten: ID_TRABAJADOR_RETEN,
           idTurno: ID_TURNO,
-          motivo: 'Cobertura',
+          motivo: 'no_disponible',
         })
         .expect(403);
     }
@@ -180,6 +183,28 @@ describe('T08 · Rol despachador: RBAC (403), estado operativo, reasignacion y a
     await http.get('/cafeina').set('Authorization', auth).expect(403);
     await http.get('/historial/me').set('Authorization', auth).expect(403);
     await http.post(`/aptitud/${randomUUID()}`).set('Authorization', auth).send({ somnolencia: 2 }).expect(403);
+  });
+
+  it('rrhh recibe 403 en todas las rutas (T08b: solo su reporte, que llega con T16) y token vencido recibe 401', async () => {
+    const http = request(app.getHttpServer());
+    const auth = await token('rrhh');
+    const bloqueadas = [
+      '/despacho/estado-operativo?fecha=2026-10-24',
+      '/admin/parametros',
+      '/admin/usuarios',
+      '/admin/export/indicadores.csv',
+      '/indicadores/panel',
+      '/diario?desde=2026-10-01&hasta=2026-10-24',
+      '/cafeina',
+      '/historial/me',
+    ];
+    for (const ruta of bloqueadas) {
+      await http.get(ruta).set('Authorization', auth).expect(403);
+    }
+    await http.post(`/aptitud/${randomUUID()}`).set('Authorization', auth).send({ somnolencia: 2 }).expect(403);
+
+    const vencido = await jwt.signAsync({ sub: ID_DESPACHADOR, rol: 'despachador' }, { expiresIn: -60 });
+    await http.get('/despacho/estado-operativo?fecha=2026-10-24').set('Authorization', `Bearer ${vencido}`).expect(401);
   });
 
   it('despachador -> 200 en GET /despacho/estado-operativo con listaGuardia, wa.me y sin campos prohibidos ni logs sensibles', async () => {
@@ -207,9 +232,9 @@ describe('T08 · Rol despachador: RBAC (403), estado operativo, reasignacion y a
         {
           idUsuario: ID_TRABAJADOR_RETEN,
           codigo: 'P02',
-          registroDelDia: 'No',
-          color: null,
-          semaforoAptitud: null,
+          registroDelDia: 'Sí', // PROPUESTO · D-06: color visible aunque compartido=false
+          color: 'verde',
+          semaforoAptitud: 'Verde',
           enlaceOperativo: 'https://wa.me/51988333444',
         },
       ],
@@ -238,7 +263,7 @@ describe('T08 · Rol despachador: RBAC (403), estado operativo, reasignacion y a
         idTrabajadorOriginal: ID_TRABAJADOR_ROJO,
         idTrabajadorReten: ID_TRABAJADOR_RETEN,
         idTurno: ID_TURNO,
-        motivo: 'Cobertura operativa por semaforo rojo (RN12)',
+        motivo: 'no_disponible',
       })
       .expect(201);
 
@@ -246,7 +271,7 @@ describe('T08 · Rol despachador: RBAC (403), estado operativo, reasignacion y a
       idTrabajadorOriginal: ID_TRABAJADOR_ROJO,
       idTrabajadorReten: ID_TRABAJADOR_RETEN,
       idTurno: ID_TURNO,
-      motivo: 'Cobertura operativa por semaforo rojo (RN12)',
+      motivo: 'no_disponible',
       estado: 'propuesta',
     });
     expect(res.body.idPropuesta).toBeDefined();
@@ -254,7 +279,7 @@ describe('T08 · Rol despachador: RBAC (403), estado operativo, reasignacion y a
     expect(auditLogs).toHaveLength(1);
     expect(auditLogs[0]).toMatchObject({
       idUsuario: ID_DESPACHADOR,
-      accion: 'proponer_reasignacion',
+      accion: 'reasignacion_propuesta',
       recurso: 'POST /despacho/reasignaciones',
     });
   });

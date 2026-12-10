@@ -58,7 +58,7 @@ describe('proyeccion operativa para despachador (T02 / SC-07 / RN10)', () => {
     expect(JSON.stringify(salida)).not.toMatch(/horasSueno|somnolencia|kss|epworth|cafeina|notas|diagnostico|correo/);
   });
 
-  it('oculta color si compartido=false para respetar RN10/RN11', () => {
+  it('muestra el color aunque compartido=false (PROPUESTO · D-06: compartido forzado a true)', () => {
     const salida = proyectarEstadoOperativoDespachador({
       idUsuario: 'u-2',
       codigo: 'P02',
@@ -66,9 +66,21 @@ describe('proyeccion operativa para despachador (T02 / SC-07 / RN10)', () => {
       compartido: false,
       enGuardiaReten: false,
     });
+    expect(salida.registroDelDia).toBe('Sí');
+    expect(salida.color).toBe('rojo');
+    expect(salida.semaforoAptitud).toBe('Rojo');
+  });
+
+  it('sin registro del dia: registroDelDia=No y color null', () => {
+    const salida = proyectarEstadoOperativoDespachador({
+      idUsuario: 'u-4',
+      codigo: 'P04',
+      color: null,
+      compartido: false,
+      enGuardiaReten: false,
+    });
     expect(salida.registroDelDia).toBe('No');
     expect(salida.color).toBeNull();
-    expect(salida.semaforoAptitud).toBeNull();
   });
 
   it('construye enlace wa.me sin parametros clinicos y proyecta lista de guardia', () => {

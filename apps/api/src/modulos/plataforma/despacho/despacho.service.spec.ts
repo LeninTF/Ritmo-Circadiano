@@ -57,7 +57,7 @@ describe('DespachoService (I1)', () => {
         idTrabajadorOriginal: 'u-1',
         idTrabajadorReten: 'u-1',
         idTurno: 't-1',
-        motivo: 'mismo',
+        motivo: 'no_disponible' as const,
       }),
     ).rejects.toThrow(BadRequestException);
 
@@ -67,7 +67,7 @@ describe('DespachoService (I1)', () => {
         idTrabajadorOriginal: 'u-1',
         idTrabajadorReten: 'u-2',
         idTurno: 't-1',
-        motivo: 'cobertura',
+        motivo: 'no_disponible' as const,
       }),
     ).rejects.toThrow(NotFoundException);
 
@@ -77,7 +77,7 @@ describe('DespachoService (I1)', () => {
         idTrabajadorOriginal: 'u-1',
         idTrabajadorReten: 'u-2',
         idTurno: 't-1',
-        motivo: 'cobertura',
+        motivo: 'no_disponible' as const,
       }),
     ).rejects.toThrow(NotFoundException);
 
@@ -88,7 +88,7 @@ describe('DespachoService (I1)', () => {
       idTrabajadorOriginal: 'u-1',
       idTrabajadorReten: 'u-2',
       idTurno: 't-1',
-      motivo: 'Cobertura RN12',
+      motivo: 'no_disponible' as const,
     });
     expect(propuesta.estado).toBe('propuesta');
     expect(eventos.emit).toHaveBeenCalledWith(
