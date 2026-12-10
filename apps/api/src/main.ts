@@ -21,6 +21,8 @@ async function arrancar(): Promise<void> {
   // Un origen distinto a CORS_ORIGIN no recibe cabeceras CORS (el navegador lo bloquea).
   const origenPermitido = process.env['CORS_ORIGIN'];
   app.enableCors({
+    // La cookie de refresco (DV06) cruza el origen del front: exige credentials y origen exacto.
+    credentials: true,
     origin: (
       origen: string | undefined,
       devolver: (err: Error | null, permitir?: boolean) => void,

@@ -39,6 +39,7 @@ describe('RegistroService (RF01, CP-01)', () => {
     servicio = new RegistroService({
       area: { findUnique: buscarArea },
       usuario: { findMany: buscarVarios, create: crear },
+      parametroSistema: { findUnique: jest.fn().mockResolvedValue(null) },
     } as unknown as PrismaService);
   });
 

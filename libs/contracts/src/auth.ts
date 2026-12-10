@@ -47,10 +47,18 @@ export interface LoginDto {
   clave: string;
 }
 
-export interface RefrescarTokenDto {
-  refreshToken: string;
+/**
+ * Respuesta publica de login y refresh (DV06): el token de refresco viaja solo en la cookie
+ * HttpOnly `circaruta_refresh`, nunca en el cuerpo. El de acceso vive en memoria del cliente.
+ */
+export interface SesionAcceso {
+  accessToken: string;
+  expiraEnSegundos: number;
+  /** Segundos de vida de la cookie de refresco: la PWA lo usa para el marcador sin conexion. */
+  refrescoExpiraEnSegundos: number;
 }
 
+/** Tokens que emite el servicio de auth; el controlador separa el refresco hacia la cookie. */
 export interface AuthTokens {
   accessToken: string;
   refreshToken: string;

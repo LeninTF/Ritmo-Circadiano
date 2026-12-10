@@ -1,3 +1,4 @@
+import { ConsentimientoService } from '../../plataforma/consentimiento';
 import { randomBytes, randomUUID } from 'node:crypto';
 import { ValidationPipe, type INestApplication } from '@nestjs/common';
 import { APP_GUARD } from '@nestjs/core';
@@ -25,6 +26,8 @@ describe('AptitudController con guards reales (RNF04, RN10)', () => {
       imports: [JwtModule.register({ secret: randomBytes(32).toString('hex') })],
       controllers: [AptitudController],
       providers: [
+        // RN11: el guard de consentimiento se prueba en consentimiento.service.spec.ts.
+        { provide: ConsentimientoService, useValue: { estado: () => Promise.resolve({ vigente: true }) } },
         { provide: AptitudService, useValue: aptitud },
         { provide: APP_GUARD, useClass: JwtAuthGuard },
         { provide: APP_GUARD, useClass: RolesGuard },

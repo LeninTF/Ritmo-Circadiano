@@ -47,7 +47,14 @@ describe('AuthController (e2e)', () => {
       .post('/auth/login')
       .send({ correo: 'ana@ejemplo.pe', clave: 'x' });
     expect(res.status).toBe(200);
-    expect(res.body).toEqual(tokens);
+    // DV06: el refresco nunca va en el cuerpo, solo en cookie HttpOnly + Strict.
+    expect(res.body).toEqual({ accessToken: 'a', expiraEnSegundos: 60, refrescoExpiraEnSegundos: 86400 });
+    expect(JSON.stringify(res.body)).not.toContain('refreshToken');
+    const cookie = String(res.headers['set-cookie']?.[0]);
+    expect(cookie).toContain('circaruta_refresh=r');
+    expect(cookie).toContain('HttpOnly');
+    expect(cookie).toContain('SameSite=Strict');
+    expect(cookie).toContain('Path=/auth');
   });
 
   it('POST /auth/login con correo invalido -> 400', async () => {
@@ -57,9 +64,29 @@ describe('AuthController (e2e)', () => {
     expect(res.status).toBe(400);
   });
 
-  it('POST /auth/refresh sin cuerpo -> 400', async () => {
-    const res = await request(app.getHttpServer()).post('/auth/refresh').send({});
-    expect(res.status).toBe(400);
+  it('POST /auth/refresh sin cookie -> 401 aunque el cuerpo traiga un token', async () => {
+    const res = await request(app.getHttpServer())
+      .post('/auth/refresh')
+      .send({ refreshToken: 'r' });
+    expect(res.status).toBe(401);
+  });
+
+  it('POST /auth/refresh con la cookie renueva y rota la cookie', async () => {
+    servicio.refrescar.mockClear();
+    const res = await request(app.getHttpServer())
+      .post('/auth/refresh')
+      .set('Cookie', 'otra=1; circaruta_refresh=r')
+      .send();
+    expect(res.status).toBe(200);
+    expect(servicio.refrescar).toHaveBeenCalledWith('r');
+    expect(res.body.accessToken).toBe('a');
+    expect(String(res.headers['set-cookie']?.[0])).toContain('HttpOnly');
+  });
+
+  it('POST /auth/logout borra la cookie de refresco', async () => {
+    const res = await request(app.getHttpServer()).post('/auth/logout').send();
+    expect(res.status).toBe(204);
+    expect(String(res.headers['set-cookie']?.[0])).toMatch(/circaruta_refresh=;.*(Expires=Thu, 01 Jan 1970)/);
   });
 
   it('POST /auth/registro es publico y devuelve 201', async () => {

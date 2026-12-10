@@ -1,3 +1,4 @@
+import { ConsentimientoService } from '../plataforma/consentimiento';
 import { randomBytes } from 'node:crypto';
 import type { INestApplication } from '@nestjs/common';
 import { APP_GUARD } from '@nestjs/core';
@@ -28,6 +29,8 @@ describe('POST /sync/lote con guards reales (RNF03, RNF04)', () => {
       imports: [JwtModule.register({ secret: randomBytes(32).toString('hex') })],
       controllers: [SyncController],
       providers: [
+        // RN11: el guard de consentimiento se prueba en consentimiento.service.spec.ts.
+        { provide: ConsentimientoService, useValue: { estado: () => Promise.resolve({ vigente: true }) } },
         SyncOrchestratorService,
         { provide: SyncHandlerRegistry, useValue: new SyncHandlerRegistry([diario]) },
         { provide: APP_GUARD, useClass: JwtAuthGuard },

@@ -71,7 +71,7 @@ paths:
           description: Sesión iniciada
           content:
             application/json:
-              schema: { $ref: '#/components/schemas/AuthTokens' }
+              schema: { $ref: '#/components/schemas/SesionAcceso' }
         '400': { $ref: '#/components/responses/ValidationError' }
         '401':
           description: Credenciales inválidas
@@ -82,23 +82,14 @@ paths:
   /auth/refresh:
     post:
       tags: [Auth]
-      summary: Renovar tokens con el token de refresco
+      summary: Renovar el acceso con la cookie HttpOnly circaruta_refresh (DV06)
       operationId: refrescar
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              required: [refreshToken]
-              properties:
-                refreshToken: { type: string }
       responses:
         '200':
           description: Tokens nuevos
           content:
             application/json:
-              schema: { $ref: '#/components/schemas/AuthTokens' }
+              schema: { $ref: '#/components/schemas/SesionAcceso' }
         '401': { $ref: '#/components/responses/Unauthorized' }
 
   /me:
@@ -352,13 +343,14 @@ components:
         correo: { type: string, format: email }
         clave: { type: string }
 
-    AuthTokens:
+    SesionAcceso:
       type: object
-      required: [accessToken, refreshToken, expiraEnSegundos]
+      description: El refresco viaja solo en la cookie HttpOnly circaruta_refresh (Secure, SameSite=Strict, Path=/auth).
+      required: [accessToken, expiraEnSegundos, refrescoExpiraEnSegundos]
       properties:
         accessToken: { type: string }
-        refreshToken: { type: string }
         expiraEnSegundos: { type: integer }
+        refrescoExpiraEnSegundos: { type: integer }
 
     UsuarioDto:
       type: object

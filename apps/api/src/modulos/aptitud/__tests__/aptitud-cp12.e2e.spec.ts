@@ -1,3 +1,4 @@
+import { ConsentimientoService } from '../../plataforma/consentimiento';
 import { randomBytes, randomUUID } from 'node:crypto';
 import { NotFoundException, ValidationPipe, type INestApplication } from '@nestjs/common';
 import { APP_GUARD } from '@nestjs/core';
@@ -91,6 +92,8 @@ describe('CP-12 /aptitud con servicio y guards reales (RF12, RN09, RN10)', () =>
       imports: [JwtModule.register({ secret: randomBytes(32).toString('hex') })],
       controllers: [AptitudController],
       providers: [
+        // RN11: el guard de consentimiento se prueba en consentimiento.service.spec.ts.
+        { provide: ConsentimientoService, useValue: { estado: () => Promise.resolve({ vigente: true }) } },
         AptitudService,
         { provide: PrismaService, useValue: prisma },
         {

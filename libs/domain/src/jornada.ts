@@ -6,6 +6,7 @@ import {
   HORA_INICIO_NOCTURNO,
   HORA_FIN_NOCTURNO,
   DESFASE_LIMA_H,
+  DESCANSO_MIN_H_DEFECTO,
 } from './constantes';
 
 /** Hora del reloj en America/Lima, sin depender de la zona horaria del servidor. */
@@ -19,7 +20,15 @@ export interface BloqueConduccion {
   horas: number;
 }
 
+/** Limites RN01 inyectables (claves rnat_* de parametro_sistema). Sin valor => constante por defecto. */
+export interface LimitesJornada {
+  maxDiurnaH?: number;
+  maxNocturnaH?: number;
+  maxAcumuladaH?: number;
+}
+
 export interface ValidacionJornadaInput {
+  limites?: LimitesJornada;
   nuevo: BloqueConduccion;
   /** Otros turnos del trabajador (sin el nuevo): solo cuentan los que caen cerca. */
   previos: BloqueConduccion[];
@@ -47,7 +56,10 @@ function horasEnVentana(bloques: { ini: number; fin: number }[], desde: number):
  * en cualquier ventana movil de 24 h (no por dia calendario).
  */
 export function validarJornadaRN01(input: ValidacionJornadaInput): ValidacionJornadaResultado {
-  const limiteContinuo = input.esNocturno ? CONDUCCION_MAX_NOCTURNA_H : CONDUCCION_MAX_DIURNA_H;
+  const maxDiurnaH = input.limites?.maxDiurnaH ?? CONDUCCION_MAX_DIURNA_H;
+  const maxNocturnaH = input.limites?.maxNocturnaH ?? CONDUCCION_MAX_NOCTURNA_H;
+  const maxAcumuladaH = input.limites?.maxAcumuladaH ?? CONDUCCION_MAX_ACUMULADA_H;
+  const limiteContinuo = input.esNocturno ? maxNocturnaH : maxDiurnaH;
   const aBloque = (b: BloqueConduccion) => {
     const ini = Date.parse(b.inicio);
     return { ini, fin: ini + b.horas * MS_H };
@@ -66,9 +78,9 @@ export function validarJornadaRN01(input: ValidacionJornadaInput): ValidacionJor
 
   return {
     superaContinuo: input.nuevo.horas > limiteContinuo,
-    superaVentana: horasVentana24h > CONDUCCION_MAX_ACUMULADA_H,
+    superaVentana: horasVentana24h > maxAcumuladaH,
     limiteContinuo,
-    limiteVentana: CONDUCCION_MAX_ACUMULADA_H,
+    limiteVentana: maxAcumuladaH,
     horasVentana24h,
   };
 }
@@ -85,7 +97,7 @@ export interface ValidacionDescansoResultado {
 export function validarDescansoMinimo(
   finTurnoAnteriorIso: string,
   inicioTurnoNuevoIso: string,
-  minHorasDescanso = 11,
+  minHorasDescanso = DESCANSO_MIN_H_DEFECTO,
 ): ValidacionDescansoResultado {
   const finAnterior = new Date(finTurnoAnteriorIso).getTime();
   const inicioNuevo = new Date(inicioTurnoNuevoIso).getTime();
