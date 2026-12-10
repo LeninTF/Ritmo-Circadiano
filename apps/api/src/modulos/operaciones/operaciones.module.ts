@@ -5,13 +5,12 @@ import { UsuarioEliminadoOperacionesListener } from './usuario-eliminado.listene
 import { PrismaModule } from '../../prisma/prisma.module';
 import { PlataformaModule } from '../plataforma/plataforma.module';
 import { RutasModule } from './rutas/rutas.module';
+import { SalidasModule } from './salidas/salidas.module';
 
 @Module({
-  imports: [PrismaModule, PlataformaModule, RutasModule],
+  imports: [PrismaModule, PlataformaModule, RutasModule, SalidasModule],
   controllers: [OperacionesController],
   providers: [OperacionesService, UsuarioEliminadoOperacionesListener],
-  exports: [OperacionesService, RutasModule],
+  exports: [OperacionesService, RutasModule, SalidasModule],
 })
 export class OperacionesModule {}
-
-

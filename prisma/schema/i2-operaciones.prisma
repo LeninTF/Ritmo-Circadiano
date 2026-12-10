@@ -14,7 +14,8 @@ model Ruta {
   creadoEn          DateTime @default(now()) @map("creado_en") @db.Timestamptz()
   actualizadoEn     DateTime @updatedAt @map("actualizado_en") @db.Timestamptz()
 
-  turnos TurnoLaboral[]
+  turnos  TurnoLaboral[]
+  salidas Salida[]
 
   @@map("ruta")
 }
@@ -77,6 +78,24 @@ enum EstadoUnidad {
   @@map("estado_unidad")
 }
 
+/// Estado de la salida (T12).
+enum EstadoSalida {
+  programada
+  en_curso
+  completada
+  cancelada
+
+  @@map("estado_salida")
+}
+
+/// Rol del conductor en la salida (T12).
+enum RolConductorSalida {
+  piloto
+  copiloto
+
+  @@map("rol_conductor_salida")
+}
+
 /// Unidad de transporte (bus / vehículo) de la flota.
 model Unidad {
   id            String       @id @default(uuid()) @db.Uuid
@@ -87,6 +106,42 @@ model Unidad {
   creadoEn      DateTime     @default(now()) @map("creado_en") @db.Timestamptz()
   actualizadoEn DateTime     @updatedAt @map("actualizado_en") @db.Timestamptz()
 
+  salidas Salida[]
+
   @@map("unidad")
 }
 
+/// Salida operativa vinculando unidad y ruta (T12).
+model Salida {
+  id               String       @id @default(uuid()) @db.Uuid
+  idRuta           String       @map("id_ruta") @db.Uuid
+  idUnidad         String       @map("id_unidad") @db.Uuid
+  fechaProgramada  DateTime     @map("fecha_programada") @db.Date
+  inicioProgramado DateTime     @map("inicio_programado") @db.Timestamptz()
+  finProgramado    DateTime     @map("fin_programado") @db.Timestamptz()
+  estado           EstadoSalida @default(programada)
+  completa         Boolean      @default(false)
+  creadoEn         DateTime     @default(now()) @map("creado_en") @db.Timestamptz()
+  actualizadoEn    DateTime     @default(now()) @updatedAt @map("actualizado_en") @db.Timestamptz()
+
+  ruta         Ruta               @relation(fields: [idRuta], references: [id], onDelete: Restrict)
+  unidad       Unidad             @relation(fields: [idUnidad], references: [id], onDelete: Restrict)
+  asignaciones AsignacionSalida[]
+
+  @@map("salida")
+}
+
+/// Asignación de conductor (piloto / copiloto) a una salida (T12).
+model AsignacionSalida {
+  id            String             @id @default(uuid()) @db.Uuid
+  idSalida      String             @map("id_salida") @db.Uuid
+  idUsuario     String             @map("id_usuario") @db.Uuid
+  rol           RolConductorSalida
+  creadoEn      DateTime           @default(now()) @map("creado_en") @db.Timestamptz()
+  actualizadoEn DateTime           @default(now()) @updatedAt @map("actualizado_en") @db.Timestamptz()
+
+  salida Salida @relation(fields: [idSalida], references: [id], onDelete: Cascade)
+
+  @@unique([idSalida, rol])
+  @@map("asignacion_salida")
+}
