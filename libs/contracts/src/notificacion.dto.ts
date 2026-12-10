@@ -19,6 +19,9 @@ export class CrearSuscripcionPushDto {
   clave_auth!: string;
 }
 
+export const TIPOS_NOTIFICACION = ['luz', 'corte_cafeina', 'relajacion', 'dormir', 'turno', 'alerta_salida_incompleta'] as const;
+export type TipoNotificacion = (typeof TIPOS_NOTIFICACION)[number];
+
 export class EncolarNotificacionDto {
   @ApiProperty({ description: 'ID del usuario destinatario' })
   @IsString()
@@ -30,10 +33,20 @@ export class EncolarNotificacionDto {
   @IsString()
   id_plan?: string;
 
-  @ApiProperty({ description: 'Tipo de notificación (luz, corte_cafeina, relajacion, dormir)' })
+  @ApiProperty({ description: 'Tipo operativo de notificación', enum: TIPOS_NOTIFICACION })
   @IsString()
   @IsNotEmpty()
-  tipo!: string;
+  tipo!: TipoNotificacion | string;
+
+  @ApiPropertyOptional({ description: 'Referencia de entidad asociada, como una salida' })
+  @IsOptional()
+  @IsString()
+  referencia_entidad?: string;
+
+  @ApiPropertyOptional({ description: 'Clave única para evitar notificaciones duplicadas' })
+  @IsOptional()
+  @IsString()
+  clave_idempotencia?: string;
 
   @ApiProperty({ description: 'Fecha y hora programada en formato ISO string' })
   @IsString()
