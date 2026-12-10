@@ -124,3 +124,30 @@ describe('detectarTurnoNocturno (franja 22:00-05:59)', () => {
     expect(detectarTurnoNocturno('2026-10-20T14:00:00-05:00', '2026-10-20T10:00:00-05:00')).toBe(false);
   });
 });
+
+describe('limites inyectados (parametro_sistema)', () => {
+  it('con rnat_jornada_max_24h = 12 se acepta una ventana de 11 h que con 10 h se rechaza', () => {
+    const entrada = {
+      nuevo: { inicio: '2026-10-21T10:00:00-05:00', horas: 3 },
+      previos: [
+        { inicio: '2026-10-20T16:00:00-05:00', horas: 5 },
+        { inicio: '2026-10-21T06:00:00-05:00', horas: 3 },
+      ],
+    };
+    expect(validarJornadaRN01(entrada).superaVentana).toBe(true);
+    const r = validarJornadaRN01({ ...entrada, limites: { maxAcumuladaH: 12 } });
+    expect(r.superaVentana).toBe(false);
+    expect(r.limiteVentana).toBe(12);
+  });
+
+  it('limites continuos inyectados reemplazan 4 h y 5 h', () => {
+    const nuevo = { inicio: '2026-10-20T08:00:00-05:00', horas: 4.5 };
+    expect(validarJornadaRN01({ nuevo, previos: [], limites: { maxDiurnaH: 4 } }).superaContinuo).toBe(true);
+    expect(validarJornadaRN01({ nuevo, previos: [], esNocturno: true, limites: { maxNocturnaH: 5 } }).superaContinuo).toBe(false);
+  });
+
+  it('descanso minimo por defecto es 11 h', () => {
+    expect(validarDescansoMinimo('2026-10-20T00:00:00Z', '2026-10-20T11:00:00Z').esSuficiente).toBe(true);
+    expect(validarDescansoMinimo('2026-10-20T00:00:00Z', '2026-10-20T10:59:00Z').esSuficiente).toBe(false);
+  });
+});
