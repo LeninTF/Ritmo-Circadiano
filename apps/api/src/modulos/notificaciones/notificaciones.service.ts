@@ -1,4 +1,4 @@
-import { Injectable, Logger, NotFoundException, ServiceUnavailableException } from '@nestjs/common';
+import { Inject, Injectable, Logger, NotFoundException, Optional, ServiceUnavailableException } from '@nestjs/common';
 import { Cron, CronExpression } from '@nestjs/schedule';
 import { OnEvent } from '@nestjs/event-emitter';
 import * as webPush from 'web-push';
@@ -8,8 +8,13 @@ import {
   EVENTO_PLAN_GENERADO,
   EncolarNotificacionDto,
   NotificacionRespuestaDto,
+  TIPO_RECORDATORIO_APTITUD,
   type PlanGeneradoEvento,
 } from '@circadiano/contracts';
+import {
+  RECORDATORIOS_APTITUD_PORT,
+  type RecordatoriosAptitudPort,
+} from './recordatorios-aptitud.port';
 
 @Injectable()
 export class NotificacionesService {
@@ -18,6 +23,9 @@ export class NotificacionesService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly configService: ConfigService,
+    @Optional()
+    @Inject(RECORDATORIOS_APTITUD_PORT)
+    private readonly recordatoriosAptitud?: RecordatoriosAptitudPort,
   ) {
     const publicKey = this.configService.get<string>('VAPID_PUBLIC_KEY');
     const privateKey = this.configService.get<string>('VAPID_PRIVATE_KEY');
@@ -84,6 +92,7 @@ export class NotificacionesService {
       id_notificacion: actualizada.id_notificacion,
       id_usuario: actualizada.id_usuario,
       id_plan: actualizada.id_plan,
+      id_turno: actualizada.id_turno,
       tipo: actualizada.tipo,
       programada_para: actualizada.programada_para.toISOString(),
       enviada_en: actualizada.enviada_en ? actualizada.enviada_en.toISOString() : null,
@@ -97,22 +106,68 @@ export class NotificacionesService {
       data: {
         id_usuario: dto.id_usuario,
         id_plan: dto.id_plan ?? null,
+        id_turno: dto.id_turno ?? null,
         tipo: dto.tipo,
         programada_para: new Date(dto.programada_para),
         estado: 'pendiente',
         abierta: false,
       },
     });
+    return this.aRespuesta(nueva);
+  }
+
+  /**
+   * T15 / RN09: genera una única notificación por conductor, salida y tipo.
+   * La base de datos decide la carrera entre instancias mediante la clave única.
+   */
+  @Cron(CronExpression.EVERY_MINUTE)
+  async verificarRecordatoriosAptitud(ahora = new Date()): Promise<void> {
+    if (!this.recordatoriosAptitud) return;
+    const turnos = await this.recordatoriosAptitud.listarTurnosConLimiteVencida(ahora);
+    for (const turno of turnos) {
+      try {
+        await this.prisma.notificacion.create({
+          data: {
+            id_usuario: turno.idUsuario,
+            id_turno: turno.idTurno,
+            tipo: TIPO_RECORDATORIO_APTITUD,
+            programada_para: ahora,
+            estado: 'pendiente',
+            abierta: false,
+          },
+        });
+      } catch (error: unknown) {
+        if (!this.esDuplicado(error)) throw error;
+      }
+    }
+  }
+
+  private aRespuesta(notificacion: {
+    id_notificacion: number;
+    id_usuario: string;
+    id_plan: string | null;
+    id_turno?: string | null;
+    tipo: string;
+    programada_para: Date;
+    enviada_en?: Date | null;
+    estado: string;
+    abierta: boolean;
+  }): NotificacionRespuestaDto {
     return {
-      id_notificacion: nueva.id_notificacion,
-      id_usuario: nueva.id_usuario,
-      id_plan: nueva.id_plan,
-      tipo: nueva.tipo,
-      programada_para: nueva.programada_para.toISOString(),
-      enviada_en: null,
-      estado: nueva.estado,
-      abierta: nueva.abierta,
+      id_notificacion: notificacion.id_notificacion,
+      id_usuario: notificacion.id_usuario,
+      id_plan: notificacion.id_plan,
+      id_turno: notificacion.id_turno ?? null,
+      tipo: notificacion.tipo,
+      programada_para: notificacion.programada_para.toISOString(),
+      enviada_en: notificacion.enviada_en ? notificacion.enviada_en.toISOString() : null,
+      estado: notificacion.estado,
+      abierta: notificacion.abierta,
     };
+  }
+
+  private esDuplicado(error: unknown): boolean {
+    return typeof error === 'object' && error !== null && 'code' in error && error.code === 'P2002';
   }
 
   @OnEvent(EVENTO_PLAN_GENERADO)
@@ -196,7 +251,7 @@ export class NotificacionesService {
           },
         });
       } catch (error: unknown) {
-        const errObj = error as { message: string };
+          const errObj = error instanceof Error ? error : new Error('Error desconocido');
         this.logger.error(`Error procesando notificación ${notif.id_notificacion}: ${errObj.message}`);
       }
     }
