@@ -41,6 +41,7 @@ export type OutboxOperation =
   | 'turno'
   | 'ingesta'
   | 'diario'
+  | 'aptitud'
   | 'custom';
 
 export type OutboxPayload = Readonly<Record<string, unknown>>;

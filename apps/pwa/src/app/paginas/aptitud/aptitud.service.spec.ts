@@ -48,10 +48,11 @@ describe('AptitudService (PWA, RF12)', () => {
   });
 
   it('crearAptitud hace POST a apiUrl/aptitud/:idTurno', () => {
-    servicio.crearAptitud('t-1', { somnolencia: 3, compartido: true }).subscribe();
+    const capturadoEn = new Date().toISOString();
+    servicio.crearAptitud('t-1', { somnolencia: 3, compartido: true, capturadoEn }).subscribe();
     const req = http.expectOne(`${environment.apiUrl}/aptitud/t-1`);
     expect(req.request.method).toBe('POST');
-    expect(req.request.body).toEqual({ somnolencia: 3, compartido: true });
+    expect(req.request.body).toEqual({ somnolencia: 3, compartido: true, capturadoEn });
     req.flush({ color: 'verde', horasSueno24h: 8, motivos: ['sueno_suficiente'] });
   });
 

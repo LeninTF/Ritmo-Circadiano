@@ -1,4 +1,4 @@
-import { IsInt, Min, Max, IsBoolean, IsOptional } from 'class-validator';
+import { IsInt, Min, Max, IsBoolean, IsOptional, IsISO8601 } from 'class-validator';
 import type { CrearAptitudRequest } from '@circadiano/contracts';
 
 /**
@@ -6,6 +6,7 @@ import type { CrearAptitudRequest } from '@circadiano/contracts';
  *
  * `somnolencia` debe estar en la escala 1‑5.
  * `compartido` indica si el trabajador permite compartir la evaluación.
+ * `capturadoEn` es el timestamp real del dispositivo (ISO 8601).
  */
 export class CrearAptitudDto implements CrearAptitudRequest {
   /**
@@ -25,4 +26,11 @@ export class CrearAptitudDto implements CrearAptitudRequest {
   @IsOptional()
   @IsBoolean()
   compartido?: boolean;
+
+  /**
+   * Timestamp real del dispositivo al registrar (ISO 8601).
+   * Ejemplo: "2026-10-12T14:30:00.000Z"
+   */
+  @IsISO8601()
+  capturadoEn!: string;
 }
