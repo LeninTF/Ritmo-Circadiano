@@ -2,19 +2,15 @@ import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/cor
 import { HttpErrorResponse } from '@angular/common/http';
 import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
-import {
-  type EstadoOperativoTrabajadorDto,
-  type MotivoReasignacion,
-  type GuardiaRetenDto,
-  type ProponerReasignacionDto,
+import type {
+  EstadoOperativoTrabajadorDto,
+  GuardiaRetenDto,
+  ProponerReasignacionDto,
 } from '@circadiano/contracts';
 import { SemaforoAptitudComponent } from '../../compartido/semaforo-aptitud/semaforo-aptitud.component';
 import { TarjetaComponent } from '../../compartido/tarjeta/tarjeta.component';
 import { ESTILOS_FORMULARIO } from '../../auth/estilos-formulario';
 import { fechaLocal } from '../aptitud/aptitud.service';
-
-/** Valor de MOTIVO_REASIGNACION_GENERICO; no se importa como valor para no arrastrar Nest al bundle. */
-const MOTIVO_GENERICO: MotivoReasignacion = 'no_disponible';
 import { DespachoService } from './despacho.service';
 
 // El 401 lo resuelve el authInterceptor (renueva o cierra la sesión).
@@ -232,7 +228,8 @@ export class DespachoAptitudComponent {
       idTrabajadorOriginal: seleccionado.idUsuario,
       idTrabajadorReten,
       idTurno,
-      motivo: MOTIVO_GENERICO, // PROPUESTO · D-07
+      // PROPUESTO · D-07. Literal tipado: un import de valor desde contracts arrastraria @nestjs/swagger al bundle.
+      motivo: 'no_disponible',
     };
 
     this.enviandoReasignacion.set(true);
