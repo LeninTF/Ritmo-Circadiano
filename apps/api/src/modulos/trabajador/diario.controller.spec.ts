@@ -1,3 +1,4 @@
+import { ConsentimientoService } from '../plataforma/consentimiento';
 import { randomBytes } from 'node:crypto';
 import type { INestApplication } from '@nestjs/common';
 import { APP_GUARD } from '@nestjs/core';
@@ -34,6 +35,8 @@ describe('DiarioController con guards reales (RNF04)', () => {
       imports: [JwtModule.register({ secret: randomBytes(32).toString('hex') })],
       controllers: [DiarioController],
       providers: [
+        // RN11: el guard de consentimiento se prueba en consentimiento.service.spec.ts.
+        { provide: ConsentimientoService, useValue: { estado: () => Promise.resolve({ vigente: true }) } },
         { provide: DiarioService, useValue: diario },
         { provide: APP_GUARD, useClass: JwtAuthGuard },
         { provide: APP_GUARD, useClass: RolesGuard },

@@ -33,6 +33,12 @@ export class ParametrosService {
     }));
   }
 
+  /** Valor guardado de una clave, o el defecto si no existe (lectura interna, sin lista blanca). */
+  async valorDe(clave: string, defecto: string): Promise<string> {
+    const fila = await this.prisma.parametroSistema.findUnique({ where: { clave } });
+    return fila?.valor ?? defecto;
+  }
+
   async actualizar(clave: string, valor: string): Promise<ParametroSistemaDto> {
     const parametro = PARAMETROS_EDITABLES[clave];
     if (!parametro) throw new NotFoundException('Parametro no editable');

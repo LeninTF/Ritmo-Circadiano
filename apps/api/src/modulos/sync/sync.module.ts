@@ -1,3 +1,4 @@
+import { PlataformaModule } from '../plataforma/plataforma.module';
 import { Module } from '@nestjs/common';
 import { CafeinaModule } from '../cafeina/cafeina.module';
 import { IngestaSyncHandler } from '../cafeina/ingesta-sync.handler';
@@ -9,7 +10,7 @@ import { SyncOrchestratorService } from './sync-orchestrator.service';
 
 /** POST /sync/lote (RNF03). Cada operacion nueva: importar su modulo y agregar su handler al registro. */
 @Module({
-  imports: [TrabajadorModule, CafeinaModule],
+  imports: [TrabajadorModule, CafeinaModule, PlataformaModule],
   controllers: [SyncController],
   providers: [
     SyncOrchestratorService,
