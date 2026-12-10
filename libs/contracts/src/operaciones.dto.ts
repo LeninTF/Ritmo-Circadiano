@@ -102,6 +102,8 @@ export interface ImportarTurnosRespuestaDto {
   importados: number;
   errores: { linea: number; motivo: string }[];
 }
+import type { UnidadDto } from './unidad';
+
 export type EstadoSalida = 'programada' | 'en_curso' | 'completada' | 'cancelada';
 export type RolConductorSalida = 'piloto' | 'copiloto';
 
@@ -129,7 +131,7 @@ export interface SalidaDto {
   estado: EstadoSalida;
   completa: boolean;
   ruta?: RutaDto;
-  unidad?: any;
+  unidad?: Omit<UnidadDto, 'creadoEn' | 'actualizadoEn'>;
   asignaciones?: AsignacionSalidaDto[];
   creadoEn?: string;
   actualizadoEn?: string;

@@ -33,6 +33,7 @@ import { environment } from '../../../environments/environment';
           @if (sesion.rol() === 'administrador') {
             <a class="boton" routerLink="/admin/parametros">Parámetros del sistema</a>
             <a class="boton" routerLink="/admin/rutas">Gestión de Rutas</a>
+            <a class="boton" routerLink="/admin/unidades">Gestión de Unidades</a>
 
             <button class="boton" type="button" (click)="exportar()">Exportar indicadores (CSV)</button>
             @if (avisoExportacion()) {

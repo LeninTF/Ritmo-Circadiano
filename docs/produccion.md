@@ -71,3 +71,40 @@ Ademas, en la PWA: agregar la URL de la API de produccion a `connect-src` en `ap
 2. Apuntar un servicio de Render temporal a esa rama y a `main`.
 3. Seguir los pasos 3 a 6 y medir cuanto tarda el rollback de la API.
 4. Borrar la rama y el servicio temporales.
+
+## Fase H (SC-11): migraciones, respaldo y reversion (PROPUESTO · D-01, D-02, D-06, D-07, D-12)
+
+Aplica cuando los PR draft de Fase H (#88 a #92 y el de T16) esten fusionados en `develop`. Todo paso 👤 lo hace una persona con acceso; nada se ejecuta sin visto bueno.
+
+### Orden de migraciones
+
+`prisma migrate deploy` las aplica por nombre de carpeta (orden lexicografico):
+
+1. `20261210100000_i1_audit_log_solo_insercion` (REVOKE + trigger; solo `purgar_audit_log(antes_de)` puede borrar, D-02). **No es aditiva**: cambia permisos; revisar que el rol de la API no sea dueño de la tabla.
+2. `20261210120000_i1_ausencia` (tabla nueva, Brecha ERD)
+3. `20261210120000_i1_consentimiento_version` (tabla nueva + backfill desde `usuario.consentimiento`)
+4. `20261210120000_i1_rol_rrhh` (`ALTER TYPE ... ADD VALUE 'rrhh'`)
+
+Las tres ultimas comparten marca de tiempo; el orden entre ellas es alfabetico y no hay dependencias cruzadas. Conviene renombrarlas con marcas distintas antes de la primera ejecucion en produccion (solo si ninguna BD las aplico aun).
+
+### Pasos (👤)
+
+1. **Respaldo previo:** `DATABASE_URL=... BACKUP_CLAVE=... bash scripts/backup-bd.sh` contra `production`, o crear una rama de Neon desde `production`. Anotar la hora.
+2. `npx prisma migrate status` contra `production`: solo deben figurar pendientes las 4 migraciones de arriba.
+3. Desplegar: la API ejecuta `prisma migrate deploy` y el seed idempotente al arrancar (siembra las 11 claves de `parametro_sistema`; D-09 y D-10 no se siembran).
+4. Variables nuevas (D-12): PWA y API deben compartir sitio para la cookie `SameSite=Strict` (mismo dominio propio o proxy). Verificar `CORS_ORIGIN` y credenciales. Las sesiones antiguas piden ingresar de nuevo.
+5. Pruebas de humo:
+   - `/health` = 200; login y `GET /me/consentimiento` con una cuenta de prueba.
+   - `POST /diario` sin consentimiento vigente = 400 (RN11).
+   - `GET /rrhh/constancia?mes=AAAA-MM` con rol `rrhh` = 200 solo con codigos y conteos; con `despachador` = 403; sin token = 401.
+   - `UPDATE audit_log ...` falla por el trigger.
+   - Sin conexion: la PWA abre con sesion previa y `OutboxService` sincroniza al volver la red.
+6. Etiquetar: `git tag v1.1.0-fase-h` sobre el commit desplegado y empujar la etiqueta (👤).
+
+### Reversion
+
+| Que fallo | Accion |
+|---|---|
+| API | Render > *Deploys* > anterior > *Rollback*. Las tablas nuevas y el valor `rrhh` quedan; la version anterior los ignora. |
+| `audit_log` solo insercion bloquea una operacion | No quitar el trigger a la ligera: es un control de privacidad. Si es imprescindible, restaurar desde el respaldo del paso 1. |
+| Datos / migracion mala | `DATABASE_URL=... bash scripts/restaurar-bd.sh <respaldo>` sobre una BD vacia, o *restore* de Neon a la hora anotada en una rama nueva; cambiar `DATABASE_URL` en Render. |

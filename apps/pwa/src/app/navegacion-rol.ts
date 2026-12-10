@@ -13,6 +13,7 @@ export const INICIO_POR_ROL: Record<Rol, string> = {
   trabajador: '/plan',
   jefe_operaciones: '/turnos',
   despachador: '/despacho',
+  rrhh: '/plataforma', // la ruta /rrhh llega con WU-25 (T16)
   administrador: '/plataforma',
 };
 
@@ -34,6 +35,7 @@ export const PESTANAS_POR_ROL: Record<Rol, Pestana[]> = {
     { ruta: '/despacho', texto: 'Despacho', icono: 'despacho' },
     { ruta: '/turnos', texto: 'Turnos', icono: 'turnos' },
   ],
+  rrhh: [{ ruta: '/plataforma', texto: 'Cuenta', icono: 'cuenta' }],
   administrador: [
     { ruta: '/plataforma', texto: 'Plataforma', icono: 'cuenta' },
     { ruta: '/turnos', texto: 'Turnos', icono: 'turnos' },

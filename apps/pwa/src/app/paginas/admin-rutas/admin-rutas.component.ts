@@ -60,8 +60,8 @@ export class AdminRutasComponent implements OnInit {
   protected formOrigen = '';
   protected formDestino = '';
   protected formParadas = '';
-  protected formDistanciaKm: number = 100;
-  protected formDuracion: number = 2;
+  protected formDistanciaKm = 100;
+  protected formDuracion = 2;
   protected formEsNocturno = false;
 
   ngOnInit(): void { this.cargarRutas(); }

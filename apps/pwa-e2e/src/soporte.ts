@@ -1,4 +1,4 @@
-import { expect, type Page } from '@playwright/test';
+import { expect, type APIRequestContext, type Page } from '@playwright/test';
 
 const CLAVE = 'Ruta2026e2e';
 
@@ -66,18 +66,24 @@ export async function contarOutbox(page: Page): Promise<number> {
   return (await leerOutbox(page)).length;
 }
 
-/** Obtiene el accessToken del localStorage para llamar a la API. */
-export async function obtenerAccessToken(page: Page): Promise<string | null> {
-  return page.evaluate(() => {
-    try {
-      const crudo = localStorage.getItem('circaruta-sesion');
-      if (!crudo) return null;
-      const datos = JSON.parse(crudo);
-      return datos.accessToken ?? null;
-    } catch {
-      return null;
-    }
-  });
+/**
+ * DV06: el token de acceso ya no esta en localStorage; para llamar a la API desde la prueba
+ * se inicia sesion por separado con las mismas credenciales.
+ */
+export async function obtenerAccessToken(
+  request: APIRequestContext,
+  correo: string,
+  api = 'http://localhost:3000',
+): Promise<string | null> {
+  const resp = await request.post(`${api}/auth/login`, { data: { correo, clave: CLAVE } });
+  if (!resp.ok()) return null;
+  const cuerpo = (await resp.json()) as { accessToken?: string };
+  return cuerpo.accessToken ?? null;
+}
+
+/** DV06: ningun secreto en el almacenamiento ni en document.cookie (la cookie es HttpOnly). */
+export async function leerSecretosVisibles(page: Page): Promise<string> {
+  return page.evaluate(() => `${JSON.stringify({ ...localStorage })}|${document.cookie}`);
 }
 
 /**

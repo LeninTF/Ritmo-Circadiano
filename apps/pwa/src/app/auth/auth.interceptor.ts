@@ -6,7 +6,7 @@ import {
 import { inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { Observable, catchError, finalize, shareReplay, switchMap, throwError } from 'rxjs';
-import type { AuthTokens } from '@circadiano/contracts';
+import type { SesionAcceso } from '@circadiano/contracts';
 import { environment } from '../../environments/environment';
 import { AuthService } from './auth.service';
 import { SesionService } from './sesion.service';
@@ -30,7 +30,7 @@ function conToken(req: HttpRequest<unknown>, token: string): HttpRequest<unknown
 }
 
 // Una sola renovacion a la vez: las peticiones que fallan juntas esperan el mismo resultado.
-let renovacion: Observable<AuthTokens> | null = null;
+let renovacion: Observable<SesionAcceso> | null = null;
 
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
   if (!esDeLaApi(req.url) || esPublica(req.url)) return next(req);
@@ -44,16 +44,16 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
 
   return next(peticion).pipe(
     catchError((error: unknown) => {
-      const refresco = sesion.refreshToken();
-      if (!(error instanceof HttpErrorResponse) || error.status !== 401 || !refresco) {
+      // Sin red (status 0) la sesion se conserva: la cola OutboxService espera y reintenta (RNF03).
+      if (!(error instanceof HttpErrorResponse) || error.status !== 401 || !sesion.estaAutenticada()) {
         return throwError(() => error);
       }
-      renovacion ??= auth.refrescar(refresco).pipe(
+      renovacion ??= auth.refrescar().pipe(
         shareReplay(1),
         finalize(() => (renovacion = null)),
       );
       return renovacion.pipe(
-        switchMap((tokens) => next(conToken(req, tokens.accessToken))),
+        switchMap((nueva) => next(conToken(req, nueva.accessToken))),
         catchError((fallo: unknown) => {
           // Si la renovacion falla (o el reintento sigue en 401) la sesion ya no sirve.
           if (fallo instanceof HttpErrorResponse && fallo.status === 401) {

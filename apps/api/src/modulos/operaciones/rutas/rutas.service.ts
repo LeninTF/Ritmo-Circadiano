@@ -56,7 +56,7 @@ export class RutasService {
 
   async crear(dto: CrearRutaDto): Promise<RutaDto> {
     if (dto.codigo) {
-      const existente = await this.prisma.ruta.findFirst({ where: { codigo: dto.codigo } });
+      const existente = await this.prisma.ruta.findUnique({ where: { codigo: dto.codigo } });
       if (existente) {
         throw new ConflictException('Ya existe una ruta con este código.');
       }

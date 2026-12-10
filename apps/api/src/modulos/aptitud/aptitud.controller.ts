@@ -1,7 +1,8 @@
-import { Body, Controller, Get, Param, ParseUUIDPipe, Post, Query } from '@nestjs/common';
+import { Body, Controller, Get, Param, ParseUUIDPipe, Post, Query, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiQuery, ApiResponse, ApiTags } from '@nestjs/swagger';
 import type { ConsultarDespachoResponse, CrearAptitudResponse, UsuarioJwtPayload } from '@circadiano/contracts';
 import { Roles, UsuarioActual } from '../plataforma/auth';
+import { ConsentimientoVigenteGuard } from '../plataforma/consentimiento';
 import { AptitudService } from './aptitud.service';
 import { CrearAptitudDto } from './dto/crear-aptitud.dto';
 
@@ -38,6 +39,7 @@ export class AptitudController {
 
   @Post(':idTurno')
   @Roles('trabajador')
+  @UseGuards(ConsentimientoVigenteGuard) // RN11
   @ApiOperation({ summary: 'Autoevaluación de aptitud pre-salida del turno propio (RN09)' })
   @ApiResponse({
     status: 201,

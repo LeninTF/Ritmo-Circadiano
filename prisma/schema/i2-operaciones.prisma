@@ -3,7 +3,7 @@
 /// Ruta de viaje interprovincial (p. ej. Lima – Nasca).
 model Ruta {
   id                String   @id @default(uuid()) @db.Uuid
-  codigo            String?  @db.VarChar(50)
+  codigo            String?  @unique @db.VarChar(50)
   origen            String   @db.VarChar(120)
   destino           String   @db.VarChar(120)
   paradas           String?  @db.Text
@@ -12,7 +12,7 @@ model Ruta {
   esNocturno        Boolean  @default(false) @map("es_nocturno")
   activa            Boolean  @default(true)
   creadoEn          DateTime @default(now()) @map("creado_en") @db.Timestamptz()
-  actualizadoEn     DateTime @default(now()) @updatedAt @map("actualizado_en") @db.Timestamptz()
+  actualizadoEn     DateTime @updatedAt @map("actualizado_en") @db.Timestamptz()
 
   turnos  TurnoLaboral[]
   salidas Salida[]
@@ -104,7 +104,7 @@ model Unidad {
   capacidad     Int
   estado        EstadoUnidad @default(operativa)
   creadoEn      DateTime     @default(now()) @map("creado_en") @db.Timestamptz()
-  actualizadoEn DateTime     @default(now()) @updatedAt @map("actualizado_en") @db.Timestamptz()
+  actualizadoEn DateTime     @updatedAt @map("actualizado_en") @db.Timestamptz()
 
   salidas Salida[]
 
@@ -145,5 +145,3 @@ model AsignacionSalida {
   @@unique([idSalida, rol])
   @@map("asignacion_salida")
 }
-
-

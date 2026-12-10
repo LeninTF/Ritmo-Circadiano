@@ -14,6 +14,3 @@ import { SalidasModule } from './salidas/salidas.module';
   exports: [OperacionesService, RutasModule, SalidasModule],
 })
 export class OperacionesModule {}
-
-
-

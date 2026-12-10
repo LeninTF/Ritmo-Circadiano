@@ -39,12 +39,17 @@ model Notificacion {
   id_notificacion Int       @id @default(autoincrement())
   id_usuario      String    @db.Uuid
   id_plan         String?   @db.Uuid
-  tipo            String    @db.VarChar(20)
+  id_turno        String?   @db.Uuid
+  tipo            String    @db.VarChar(30)
   programada_para DateTime  @db.Timestamp(6)
   enviada_en      DateTime? @db.Timestamp(6)
   estado          String    @default("pendiente") @db.VarChar(12)
   abierta         Boolean   @default(false)
+  clave_idempotencia String?  @unique @db.VarChar(180)
 
+  // T15: una declaración pendiente por conductor, turno y tipo de recordatorio.
+  // Al ser nullable, las notificaciones históricas de plan (sin turno) siguen siendo válidas.
+  @@unique([id_usuario, id_turno, tipo])
   @@index([estado, programada_para])
   @@map("notificacion")
 }
