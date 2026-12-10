@@ -102,3 +102,50 @@ export interface ImportarTurnosRespuestaDto {
   importados: number;
   errores: { linea: number; motivo: string }[];
 }
+export type EstadoSalida = 'programada' | 'en_curso' | 'completada' | 'cancelada';
+export type RolConductorSalida = 'piloto' | 'copiloto';
+
+export interface AsignacionSalidaDto {
+  id: string;
+  idSalida: string;
+  idUsuario: string;
+  rol: RolConductorSalida;
+  usuario?: {
+    id: string;
+    codigoParticipante: string;
+    cargo?: string | null;
+  };
+  creadoEn?: string;
+  actualizadoEn?: string;
+}
+
+export interface SalidaDto {
+  id: string;
+  idRuta: string;
+  idUnidad: string;
+  fechaProgramada: string;
+  inicioProgramado: string;
+  finProgramado: string;
+  estado: EstadoSalida;
+  completa: boolean;
+  ruta?: RutaDto;
+  unidad?: any;
+  asignaciones?: AsignacionSalidaDto[];
+  creadoEn?: string;
+  actualizadoEn?: string;
+}
+
+export interface CrearSalidaDto {
+  idRuta: string;
+  idUnidad: string;
+  fechaProgramada: string;
+  inicioProgramado: string;
+  finProgramado: string;
+  estado?: EstadoSalida;
+}
+
+export interface AsignarSalidaDto {
+  idUsuarioPiloto: string;
+  idUsuarioCopiloto: string;
+}
+
