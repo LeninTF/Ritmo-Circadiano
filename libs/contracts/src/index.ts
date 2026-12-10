@@ -19,3 +19,4 @@ export * from './cafeina.dto';
 export * from './notificacion.dto';
 export * from './operaciones.dto';
 export * from './historial.dto';
+export * from './acciones-auditoria';
