@@ -6,7 +6,7 @@ import {
   clasificarCronotipoDesdeRespuestas,
   sumarRespuestasRmeq,
 } from './rmeq';
-import type { RespuestasRmeq } from './rmeq';
+import type { RespuestasRmeq } from '@circadiano/contracts';
 
 describe('sumarRespuestasRmeq', () => {
   it('suma correctamente las 5 respuestas', () => {
