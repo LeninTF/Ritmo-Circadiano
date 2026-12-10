@@ -155,6 +155,7 @@ model Salida {
   ruta         Ruta               @relation(fields: [idRuta], references: [id], onDelete: Restrict)
   unidad       Unidad             @relation(fields: [idUnidad], references: [id], onDelete: Restrict)
   asignaciones AsignacionSalida[]
+  reasignaciones Reasignacion[]
 
   @@map("salida")
 }

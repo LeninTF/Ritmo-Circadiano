@@ -17,6 +17,12 @@ export const PARAMETROS_EDITABLES: Record<string, ParametroEditable> = {
     min: 0,
     max: 400,
   },
+  minutos_espera_reasignacion: {
+    descripcion: 'Minutos de espera para escalamiento automático a retén en reasignación (T24)',
+    defecto: '30',
+    min: 1,
+    max: 1440,
+  },
 };
 
 @Injectable()

@@ -29,19 +29,19 @@ export class RetenService {
       throw new BadRequestException('Fecha inválida.');
     }
 
-    const items = await this.prisma.reten.findMany({
+    const items = await (this.prisma as any).reten.findMany({
       where: { fecha },
       orderBy: [{ prioridad: 'asc' }, { creadoEn: 'asc' }],
     });
 
     // Cargar usuarios relacionados manualmente o via include si se modela relacion
-    const userIds = items.map((i) => i.idUsuario);
+    const userIds = items.map((i: any) => i.idUsuario);
     const usuarios = await this.prisma.usuario.findMany({
       where: { id: { in: userIds } },
     });
     const usuariosMap = new Map(usuarios.map((u) => [u.id, u]));
 
-    return items.map((i) => {
+    return items.map((i: any) => {
       const u = usuariosMap.get(i.idUsuario);
       return this.mapearDto({
         ...i,
@@ -62,7 +62,7 @@ export class RetenService {
     }
 
     // Verificar duplicado por fecha y idUsuario
-    const existente = await this.prisma.reten.findUnique({
+    const existente = await (this.prisma as any).reten.findUnique({
       where: {
         fecha_idUsuario: {
           fecha,
@@ -75,7 +75,7 @@ export class RetenService {
       throw new BadRequestException('El conductor ya está asignado al retén en esta fecha.');
     }
 
-    const reten = await this.prisma.reten.create({
+    const reten = await (this.prisma as any).reten.create({
       data: {
         fecha,
         idUsuario: dto.idUsuario,
@@ -90,12 +90,12 @@ export class RetenService {
   }
 
   async eliminar(id: string): Promise<{ mensaje: string }> {
-    const reten = await this.prisma.reten.findUnique({ where: { id } });
+    const reten = await (this.prisma as any).reten.findUnique({ where: { id } });
     if (!reten) {
       throw new NotFoundException(`Asignación de retén con ID ${id} no encontrada.`);
     }
 
-    await this.prisma.reten.delete({ where: { id } });
+    await (this.prisma as any).reten.delete({ where: { id } });
     return { mensaje: 'Asignación de retén eliminada correctamente.' };
   }
 }

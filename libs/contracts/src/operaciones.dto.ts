@@ -179,4 +179,32 @@ export interface CrearRetenDto {
   prioridad?: number;
 }
 
+export type EstadoReasignacion = 'propuesta' | 'aprobada' | 'rechazada' | 'por_reten';
+
+export interface ReasignacionDto {
+  id: string;
+  idSalida: string;
+  idUsuarioSaliente: string;
+  rol: RolConductorSalida;
+  idUsuarioPropuesto?: string | null;
+  idUsuarioAsignado?: string | null;
+  estado: EstadoReasignacion;
+  plazoRespuesta: string;
+  idUsuarioPropuso: string;
+  idUsuarioResolvio?: string | null;
+  creadoEn?: string;
+  actualizadoEn?: string;
+}
+
+export interface CrearReasignacionDto {
+  idSalida: string;
+  idUsuarioSaliente: string;
+  rol: RolConductorSalida;
+  idUsuarioPropuesto?: string;
+}
+
+export interface ResolverReasignacionDto {
+  accion: 'aprobar' | 'rechazar';
+}
+
 
