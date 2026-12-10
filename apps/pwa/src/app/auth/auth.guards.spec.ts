@@ -15,7 +15,7 @@ describe('guards de identidad', () => {
   const entrar = (rol: string) =>
     sesion.iniciar({
       accessToken: crearJwtPrueba({ sub: 'u', rol }),
-      refreshToken: crearJwtPrueba({ sub: 'u' }),
+      refrescoExpiraEnSegundos: 3600,
       expiraEnSegundos: 60,
     });
   const ejecutar = (guard: typeof autenticadoGuard) =>

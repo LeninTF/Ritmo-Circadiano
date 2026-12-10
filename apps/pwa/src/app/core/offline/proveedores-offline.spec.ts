@@ -39,7 +39,7 @@ describe('proveerOffline', () => {
     expect(() => sesionOffline.getUserId()).toThrow();
 
     const token = crearJwtPrueba({ sub: 'usuario-1', rol: 'trabajador' });
-    TestBed.inject(SesionService).iniciar({ accessToken: token, refreshToken: token, expiraEnSegundos: 3600 });
+    TestBed.inject(SesionService).iniciar({ accessToken: token, refrescoExpiraEnSegundos: 3600, expiraEnSegundos: 3600 });
     expect(sesionOffline.getUserId()).toBe('usuario-1');
   });
 
