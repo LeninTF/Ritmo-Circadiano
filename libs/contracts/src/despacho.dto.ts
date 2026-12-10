@@ -32,12 +32,19 @@ export interface ConsultarEstadoOperativoResponse {
   listaGuardia: GuardiaRetenDto[];
 }
 
+/**
+ * PROPUESTO · D-07: el jefe solo ve un motivo generico. No hay texto libre porque podria
+ * revelar datos de salud (RN10/RN11).
+ */
+export const MOTIVO_REASIGNACION_GENERICO = 'no_disponible' as const;
+export type MotivoReasignacion = typeof MOTIVO_REASIGNACION_GENERICO;
+
 /** Solicitud de POST /despacho/reasignaciones para proponer cobertura con reten (RN12 / SC-07). */
 export interface ProponerReasignacionDto {
   idTrabajadorOriginal: string;
   idTrabajadorReten: string;
   idTurno: string;
-  motivo: string;
+  motivo: MotivoReasignacion;
 }
 
 /** Respuesta de una propuesta de reasignacion operativa auditada en audit_log. */
@@ -46,7 +53,7 @@ export interface PropuestaReasignacionDto {
   idTrabajadorOriginal: string;
   idTrabajadorReten: string;
   idTurno: string;
-  motivo: string;
+  motivo: MotivoReasignacion;
   estado: 'propuesta';
   creadaEn: string;
 }

@@ -1,3 +1,5 @@
+import type { MotivoReasignacion } from './despacho.dto';
+
 export const REASIGNACION_PROPUESTA = 'ReasignacionPropuesta';
 
 /**
@@ -10,6 +12,6 @@ export interface ReasignacionPropuestaEvento {
   idTrabajadorOriginal: string;
   idTrabajadorReten: string;
   idTurno: string;
-  motivo: string;
+  motivo: MotivoReasignacion;
   creadaEn: string;
 }
