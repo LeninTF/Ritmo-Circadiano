@@ -13,6 +13,7 @@ enum Rol {
   trabajador
   jefe_operaciones
   despachador
+  rrhh
   administrador
 
   @@map("rol")

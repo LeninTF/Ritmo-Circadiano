@@ -182,6 +182,28 @@ describe('T08 · Rol despachador: RBAC (403), estado operativo, reasignacion y a
     await http.post(`/aptitud/${randomUUID()}`).set('Authorization', auth).send({ somnolencia: 2 }).expect(403);
   });
 
+  it('rrhh recibe 403 en todas las rutas (T08b: solo su reporte, que llega con T16) y token vencido recibe 401', async () => {
+    const http = request(app.getHttpServer());
+    const auth = await token('rrhh');
+    const bloqueadas = [
+      '/despacho/estado-operativo?fecha=2026-10-24',
+      '/admin/parametros',
+      '/admin/usuarios',
+      '/admin/export/indicadores.csv',
+      '/indicadores/panel',
+      '/diario?desde=2026-10-01&hasta=2026-10-24',
+      '/cafeina',
+      '/historial/me',
+    ];
+    for (const ruta of bloqueadas) {
+      await http.get(ruta).set('Authorization', auth).expect(403);
+    }
+    await http.post(`/aptitud/${randomUUID()}`).set('Authorization', auth).send({ somnolencia: 2 }).expect(403);
+
+    const vencido = await jwt.signAsync({ sub: ID_DESPACHADOR, rol: 'despachador' }, { expiresIn: -60 });
+    await http.get('/despacho/estado-operativo?fecha=2026-10-24').set('Authorization', `Bearer ${vencido}`).expect(401);
+  });
+
   it('despachador -> 200 en GET /despacho/estado-operativo con listaGuardia, wa.me y sin campos prohibidos ni logs sensibles', async () => {
     const logSpy = jest.spyOn(Logger.prototype, 'log').mockImplementation(() => undefined);
     const warnSpy = jest.spyOn(Logger.prototype, 'warn').mockImplementation(() => undefined);
