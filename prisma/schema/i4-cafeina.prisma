@@ -45,6 +45,7 @@ model Notificacion {
   enviada_en      DateTime? @db.Timestamp(6)
   estado          String    @default("pendiente") @db.VarChar(12)
   abierta         Boolean   @default(false)
+  clave_idempotencia String?  @unique @db.VarChar(180)
 
   // T15: una declaración pendiente por conductor, turno y tipo de recordatorio.
   // Al ser nullable, las notificaciones históricas de plan (sin turno) siguen siendo válidas.

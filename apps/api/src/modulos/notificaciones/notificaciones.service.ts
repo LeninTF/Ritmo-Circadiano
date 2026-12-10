@@ -11,6 +11,10 @@ import {
   TIPO_RECORDATORIO_APTITUD,
   type PlanGeneradoEvento,
 } from '@circadiano/contracts';
+import { COBERTURA_SALIDAS_PORT, type CoberturaSalidasPort } from './cobertura-salidas.port';
+
+const CLAVE_PARAMETRO_ALERTA_SALIDA = 'alerta_salida_incompleta_horas';
+const HORAS_ALERTA_SALIDA_POR_DEFECTO = 2;
 import {
   RECORDATORIOS_APTITUD_PORT,
   type RecordatoriosAptitudPort,
@@ -23,6 +27,10 @@ export class NotificacionesService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly configService: ConfigService,
+    @Inject(COBERTURA_SALIDAS_PORT) private readonly coberturaSalidas: CoberturaSalidasPort = {
+      consultarSalidasIncompletas: async () => [],
+      obtenerJefesOperacionesActivos: async () => [],
+    },
     @Optional()
     @Inject(RECORDATORIOS_APTITUD_PORT)
     private readonly recordatoriosAptitud?: RecordatoriosAptitudPort,
@@ -35,6 +43,48 @@ export class NotificacionesService {
         publicKey,
         privateKey,
       );
+    }
+  }
+
+  private async obtenerHorasAnticipacionAlerta(): Promise<number> {
+    const guardado = await this.prisma.parametroSistema.findUnique({
+      where: { clave: CLAVE_PARAMETRO_ALERTA_SALIDA },
+      select: { valor: true },
+    });
+    const configurado = Number(guardado?.valor);
+    return Number.isFinite(configurado) && configurado > 0
+      ? configurado
+      : HORAS_ALERTA_SALIDA_POR_DEFECTO;
+  }
+
+  @Cron(CronExpression.EVERY_MINUTE)
+  async evaluarCoberturaSalidas(): Promise<void> {
+    const horas = await this.obtenerHorasAnticipacionAlerta();
+    const ahora = new Date();
+    const limite = new Date(ahora.getTime() + horas * 3_600_000);
+    const [salidas, jefes] = await Promise.all([
+      this.coberturaSalidas.consultarSalidasIncompletas(ahora, limite),
+      this.coberturaSalidas.obtenerJefesOperacionesActivos(),
+    ]);
+    const destinatarios = [...new Set(jefes.map((jefe) => jefe.idUsuario))];
+
+    for (const salida of salidas) {
+      if (salida.completa || salida.inicioProgramado < ahora || salida.inicioProgramado > limite) continue;
+      for (const idUsuario of destinatarios) {
+        const claveIdempotencia = `alerta_salida_incompleta:${salida.id}:${idUsuario}`;
+        await this.prisma.notificacion.upsert({
+          where: { clave_idempotencia: claveIdempotencia },
+          update: {},
+          create: {
+            id_usuario: idUsuario,
+            tipo: 'alerta_salida_incompleta',
+            programada_para: ahora,
+            estado: 'pendiente',
+            abierta: false,
+            clave_idempotencia: claveIdempotencia,
+          },
+        });
+      }
     }
   }
 
@@ -198,6 +248,7 @@ export class NotificacionesService {
   @Cron(CronExpression.EVERY_MINUTE)
   async procesarNotificacionesPendientes(): Promise<void> {
     const ahora = new Date();
+    await this.evaluarCoberturaSalidas();
     const pendientes = await this.prisma.notificacion.findMany({
       where: {
         estado: 'pendiente',
@@ -212,9 +263,12 @@ export class NotificacionesService {
           where: { id_usuario: notif.id_usuario },
         });
 
+        const esAlertaSalida = notif.tipo === 'alerta_salida_incompleta';
         const payloadPush = JSON.stringify({
-          title: `CircaRuta (${notif.tipo})`,
-          body: `Es hora de tu recordatorio preventivo: ${notif.tipo}`,
+          title: esAlertaSalida ? 'Salida incompleta' : `CircaRuta (${notif.tipo})`,
+          body: esAlertaSalida
+            ? 'Una salida próxima requiere completar la asignación de unidad y conductores. Consulte Turnos.'
+            : `Es hora de tu recordatorio preventivo: ${notif.tipo}`,
           data: { id_notificacion: notif.id_notificacion, tipo: notif.tipo },
         });
 

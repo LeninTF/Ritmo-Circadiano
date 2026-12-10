@@ -30,6 +30,11 @@ async function main(): Promise<void> {
       update: {},
       create: { clave: 'umbral_cafeina_mg', valor: '50' },
     });
+    await prisma.parametroSistema.upsert({
+      where: { clave: 'alerta_salida_incompleta_horas' },
+      update: {},
+      create: { clave: 'alerta_salida_incompleta_horas', valor: '2' },
+    });
 
     for (const p of PARAMETROS_FASE_H) {
       await prisma.parametroSistema.upsert({

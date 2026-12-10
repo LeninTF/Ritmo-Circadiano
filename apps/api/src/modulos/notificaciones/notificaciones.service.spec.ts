@@ -4,6 +4,7 @@ import { PrismaService } from '../../prisma/prisma.service';
 import { ConfigService } from '@nestjs/config';
 import { ServiceUnavailableException } from '@nestjs/common';
 import * as webPush from 'web-push';
+import { COBERTURA_SALIDAS_PORT, type CoberturaSalidasPort } from './cobertura-salidas.port';
 import { RECORDATORIOS_APTITUD_PORT } from './recordatorios-aptitud.port';
 
 jest.mock('web-push', () => ({
@@ -26,11 +27,19 @@ describe('NotificacionesService', () => {
       updateMany: jest.fn(),
       createMany: jest.fn(),
       findMany: jest.fn(),
+      upsert: jest.fn(),
+    },
+    parametroSistema: {
+      findUnique: jest.fn(),
     },
     // Ejecuta las operaciones como lo haría Prisma con un arreglo.
     $transaction: jest.fn((ops: Promise<unknown>[]) => Promise.all(ops)),
   };
 
+  const mockCobertura: jest.Mocked<CoberturaSalidasPort> = {
+    consultarSalidasIncompletas: jest.fn().mockResolvedValue([]),
+    obtenerJefesOperacionesActivos: jest.fn().mockResolvedValue([]),
+  };
   const mockRecordatoriosAptitud = {
     listarTurnosConLimiteVencida: jest.fn(),
   };
@@ -45,12 +54,16 @@ describe('NotificacionesService', () => {
 
   beforeEach(async () => {
     jest.clearAllMocks();
+    mockCobertura.consultarSalidasIncompletas.mockResolvedValue([]);
+    mockCobertura.obtenerJefesOperacionesActivos.mockResolvedValue([]);
+    
     mockRecordatoriosAptitud.listarTurnosConLimiteVencida.mockResolvedValue([]);
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         NotificacionesService,
         { provide: PrismaService, useValue: mockPrismaService },
         { provide: ConfigService, useValue: mockConfigService },
+        { provide: COBERTURA_SALIDAS_PORT, useValue: mockCobertura },
         { provide: RECORDATORIOS_APTITUD_PORT, useValue: mockRecordatoriosAptitud },
       ],
     }).compile();
@@ -271,4 +284,47 @@ describe('NotificacionesService', () => {
     mockConfigService.get.mockReturnValueOnce(null);
     await expect(service.obtenerClavePublica()).rejects.toThrow(ServiceUnavailableException);
   });
+
+  it('encola idempotentemente alertas dentro de la ventana configurable y omite salidas completas o fuera de ventana', async () => {
+    mockPrismaService.parametroSistema.findUnique.mockResolvedValue({ valor: '3' });
+    const ahora = Date.now();
+    mockCobertura.consultarSalidasIncompletas.mockResolvedValue([
+      { id: 'salida-1', idRuta: 'ruta-1', origen: 'Ica', destino: 'Lima', inicioProgramado: new Date(ahora + 2 * 3_600_000), completa: false },
+      { id: 'salida-2', idRuta: 'ruta-1', origen: 'Ica', destino: 'Lima', inicioProgramado: new Date(ahora + 1 * 3_600_000), completa: true },
+      { id: 'salida-3', idRuta: 'ruta-1', origen: 'Ica', destino: 'Lima', inicioProgramado: new Date(ahora + 4 * 3_600_000), completa: false },
+    ]);
+    mockCobertura.obtenerJefesOperacionesActivos.mockResolvedValue([{ idUsuario: 'jefe-1' }]);
+    mockPrismaService.notificacion.upsert.mockResolvedValue({});
+
+    await service.evaluarCoberturaSalidas();
+
+    expect(mockCobertura.consultarSalidasIncompletas.mock.calls[0][1].getTime()).toBeGreaterThanOrEqual(ahora + 3 * 3_600_000);
+    expect(mockPrismaService.notificacion.upsert).toHaveBeenCalledTimes(1);
+    expect(mockPrismaService.notificacion.upsert).toHaveBeenCalledWith(expect.objectContaining({
+      where: { clave_idempotencia: 'alerta_salida_incompleta:salida-1:jefe-1' },
+      create: expect.objectContaining({ tipo: 'alerta_salida_incompleta', id_usuario: 'jefe-1' }),
+    }));
+    await service.evaluarCoberturaSalidas();
+    expect(mockPrismaService.notificacion.upsert).toHaveBeenCalledTimes(2);
+    expect(mockPrismaService.notificacion.upsert.mock.calls[0][0].where).toEqual(mockPrismaService.notificacion.upsert.mock.calls[1][0].where);
+  });
+
+  it('usa el valor por defecto configurable cuando falta el parámetro y lee cambios de X en cada evaluación', async () => {
+    mockPrismaService.parametroSistema.findUnique
+      .mockResolvedValueOnce(null)
+      .mockResolvedValueOnce({ valor: '5' });
+    mockCobertura.consultarSalidasIncompletas.mockResolvedValue([]);
+    mockCobertura.obtenerJefesOperacionesActivos.mockResolvedValue([]);
+
+    await service.evaluarCoberturaSalidas();
+    await service.evaluarCoberturaSalidas();
+
+    const primeraVentana = mockCobertura.consultarSalidasIncompletas.mock.calls[0][1].getTime()
+      - mockCobertura.consultarSalidasIncompletas.mock.calls[0][0].getTime();
+    const segundaVentana = mockCobertura.consultarSalidasIncompletas.mock.calls[1][1].getTime()
+      - mockCobertura.consultarSalidasIncompletas.mock.calls[1][0].getTime();
+    expect(primeraVentana).toBeCloseTo(2 * 3_600_000, -3);
+    expect(segundaVentana).toBeCloseTo(5 * 3_600_000, -3);
+  });
+
 });
