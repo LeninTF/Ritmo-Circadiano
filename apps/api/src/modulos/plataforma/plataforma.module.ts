@@ -12,6 +12,8 @@ import { ExportacionController } from './exportacion/exportacion.controller';
 import { ExportacionService } from './exportacion/exportacion.service';
 import { ParametrosController } from './parametros/parametros.controller';
 import { ParametrosService } from './parametros/parametros.service';
+import { RrhhController } from './rrhh/rrhh.controller';
+import { RrhhService } from './rrhh/rrhh.service';
 import { ConsentimientoController } from './consentimiento/consentimiento.controller';
 import { ConsentimientoVigenteGuard } from './consentimiento/consentimiento-vigente.guard';
 import { ConsentimientoService } from './consentimiento/consentimiento.service';
@@ -30,6 +32,7 @@ import { UsuariosService } from './usuarios/usuarios.service';
     ExportacionController,
     AusenciasController,
     DespachoController,
+    RrhhController,
   ],
   providers: [
     AreasService,
@@ -40,6 +43,7 @@ import { UsuariosService } from './usuarios/usuarios.service';
     ExportacionService,
     AusenciasService,
     DespachoService,
+    RrhhService,
     { provide: APP_INTERCEPTOR, useClass: AuditInterceptor },
   ],
   exports: [
