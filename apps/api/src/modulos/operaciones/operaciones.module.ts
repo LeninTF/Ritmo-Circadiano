@@ -6,7 +6,6 @@ import { PrismaModule } from '../../prisma/prisma.module';
 import { PlataformaModule } from '../plataforma/plataforma.module';
 import { RutasModule } from './rutas/rutas.module';
 import { SalidasModule } from './salidas/salidas.module';
-
 import { RetenModule } from './reten/reten.module';
 
 @Module({
@@ -16,6 +15,7 @@ import { RetenModule } from './reten/reten.module';
   exports: [OperacionesService, RutasModule, SalidasModule, RetenModule],
 })
 export class OperacionesModule {}
+
 
 
 
