@@ -10,6 +10,8 @@ import { ExportacionController } from './exportacion/exportacion.controller';
 import { ExportacionService } from './exportacion/exportacion.service';
 import { ParametrosController } from './parametros/parametros.controller';
 import { ParametrosService } from './parametros/parametros.service';
+import { RrhhController } from './rrhh/rrhh.controller';
+import { RrhhService } from './rrhh/rrhh.service';
 import { CuentaController } from './usuarios/cuenta.controller';
 import { UsuariosAdminController } from './usuarios/usuarios-admin.controller';
 import { UsuariosService } from './usuarios/usuarios.service';
@@ -23,6 +25,7 @@ import { UsuariosService } from './usuarios/usuarios.service';
     ParametrosController,
     ExportacionController,
     DespachoController,
+    RrhhController,
   ],
   providers: [
     AreasService,
@@ -30,6 +33,7 @@ import { UsuariosService } from './usuarios/usuarios.service';
     ParametrosService,
     ExportacionService,
     DespachoService,
+    RrhhService,
     { provide: APP_INTERCEPTOR, useClass: AuditInterceptor },
   ],
   exports: [AuthModule, ParametrosService, UsuariosService, DespachoService],

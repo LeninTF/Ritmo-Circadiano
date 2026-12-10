@@ -10,6 +10,7 @@
     "check:types": "nx run-many -t typecheck",
     "check:lint": "nx run-many -t lint",
     "check:secrets": "gitleaks detect --redact --no-banner",
+    "check:privacidad": "nx test api --testPathPattern='(roles.guard|exportacion.service|despachador-acceso|operaciones-roles|rrhh|auth.e2e)' && nx test domain --testPathPattern='(k-anonymity|privacidad)'",
     "check:coverage-domain": "nx test domain --coverage",
     "db:setup": "prisma migrate dev && prisma db seed"
   },
