@@ -1,4 +1,5 @@
 export * from './auth';
+export * from './ausencia';
 export * from './cronotipo';
 export * from './error-api.dto';
 export * from './exportacion';
