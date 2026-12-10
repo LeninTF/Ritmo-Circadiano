@@ -4,6 +4,7 @@ import { PrismaService } from '../../prisma/prisma.service';
 import { ConfigService } from '@nestjs/config';
 import { ServiceUnavailableException } from '@nestjs/common';
 import * as webPush from 'web-push';
+import { RECORDATORIOS_APTITUD_PORT } from './recordatorios-aptitud.port';
 
 jest.mock('web-push', () => ({
   setVapidDetails: jest.fn(),
@@ -30,6 +31,10 @@ describe('NotificacionesService', () => {
     $transaction: jest.fn((ops: Promise<unknown>[]) => Promise.all(ops)),
   };
 
+  const mockRecordatoriosAptitud = {
+    listarTurnosConLimiteVencida: jest.fn(),
+  };
+
   const mockConfigService = {
     get: jest.fn((key: string) => {
       if (key === 'VAPID_PUBLIC_KEY') return 'test-pub';
@@ -40,11 +45,13 @@ describe('NotificacionesService', () => {
 
   beforeEach(async () => {
     jest.clearAllMocks();
+    mockRecordatoriosAptitud.listarTurnosConLimiteVencida.mockResolvedValue([]);
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         NotificacionesService,
         { provide: PrismaService, useValue: mockPrismaService },
         { provide: ConfigService, useValue: mockConfigService },
+        { provide: RECORDATORIOS_APTITUD_PORT, useValue: mockRecordatoriosAptitud },
       ],
     }).compile();
 
@@ -141,6 +148,40 @@ describe('NotificacionesService', () => {
         data: expect.objectContaining({ estado: 'fallida' }),
       }),
     );
+  });
+
+  describe('T15: recordatorio de aptitud antes de la salida', () => {
+    const ahora = new Date('2026-10-27T12:00:00.000Z');
+    const turno = { idTurno: 'turno-t15', idUsuario: 'usr-t15', inicioProgramado: new Date('2026-10-27T12:30:00.000Z'), horaLimite: new Date('2026-10-27T11:30:00.000Z') };
+
+    it('encola el recordatorio cuando falta la declaración', async () => {
+      mockRecordatoriosAptitud.listarTurnosConLimiteVencida.mockResolvedValue([turno]);
+      mockPrismaService.notificacion.create.mockResolvedValue({});
+
+      await service.verificarRecordatoriosAptitud(ahora);
+
+      expect(mockPrismaService.notificacion.create).toHaveBeenCalledWith({
+        data: expect.objectContaining({ id_usuario: 'usr-t15', id_turno: 'turno-t15', tipo: 'recordatorio_aptitud', estado: 'pendiente' }),
+      });
+    });
+
+    it('no encola cuando el adaptador informa que ya existe una declaración a tiempo', async () => {
+      mockRecordatoriosAptitud.listarTurnosConLimiteVencida.mockResolvedValue([]);
+
+      await service.verificarRecordatoriosAptitud(ahora);
+
+      expect(mockPrismaService.notificacion.create).not.toHaveBeenCalled();
+    });
+
+    it('ignora el conflicto de unicidad y no duplica ante una segunda ejecución', async () => {
+      mockRecordatoriosAptitud.listarTurnosConLimiteVencida.mockResolvedValue([turno]);
+      mockPrismaService.notificacion.create.mockRejectedValueOnce(Object.assign(new Error('duplicado'), { code: 'P2002' }));
+
+      await service.verificarRecordatoriosAptitud(ahora);
+      await service.verificarRecordatoriosAptitud(ahora);
+
+      expect(mockPrismaService.notificacion.create).toHaveBeenCalledTimes(2);
+    });
   });
 
   // ─── RF10: recordatorios desde el plan ────────────────────────────────────────
