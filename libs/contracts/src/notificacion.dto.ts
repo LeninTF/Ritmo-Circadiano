@@ -2,13 +2,17 @@ import { IsNotEmpty, IsOptional, IsString } from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 export const TIPO_RECORDATORIO_APTITUD = 'recordatorio_aptitud' as const;
-export type TipoNotificacion =
-  | 'luz'
-  | 'corte_cafeina'
-  | 'relajacion'
-  | 'dormir'
-  | 'turno'
-  | typeof TIPO_RECORDATORIO_APTITUD;
+export const TIPOS_NOTIFICACION = [
+  'luz',
+  'corte_cafeina',
+  'relajacion',
+  'dormir',
+  'turno',
+  TIPO_RECORDATORIO_APTITUD,
+  'alerta_salida_incompleta',
+  'aviso_relevo',
+] as const;
+export type TipoNotificacion = (typeof TIPOS_NOTIFICACION)[number];
 
 /** Cuerpo de POST /push/suscripciones. El dueño sale del token (RNF04). */
 export class CrearSuscripcionPushDto {

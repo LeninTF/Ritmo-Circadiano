@@ -5,6 +5,7 @@ import { ConfigService } from '@nestjs/config';
 import { ServiceUnavailableException } from '@nestjs/common';
 import * as webPush from 'web-push';
 import { RECORDATORIOS_APTITUD_PORT } from './recordatorios-aptitud.port';
+import { RELEVO_CONDUCCION_PORT, type RelevoConduccionPort } from './relevo-conduccion.port';
 
 jest.mock('web-push', () => ({
   setVapidDetails: jest.fn(),
@@ -34,6 +35,9 @@ describe('NotificacionesService', () => {
   const mockRecordatoriosAptitud = {
     listarTurnosConLimiteVencida: jest.fn(),
   };
+  const mockRelevo: jest.Mocked<RelevoConduccionPort> = {
+    listarTramosActivos: jest.fn(),
+  };
 
   const mockConfigService = {
     get: jest.fn((key: string) => {
@@ -42,6 +46,9 @@ describe('NotificacionesService', () => {
       return null;
     }),
   };
+    mockRelevo.listarTramosActivos.mockResolvedValue([]);
+    mockPrismaService.notificacion.create.mockReset();
+
 
   beforeEach(async () => {
     jest.clearAllMocks();
@@ -52,6 +59,7 @@ describe('NotificacionesService', () => {
         { provide: PrismaService, useValue: mockPrismaService },
         { provide: ConfigService, useValue: mockConfigService },
         { provide: RECORDATORIOS_APTITUD_PORT, useValue: mockRecordatoriosAptitud },
+        { provide: RELEVO_CONDUCCION_PORT, useValue: mockRelevo },
       ],
     }).compile();
 
@@ -178,9 +186,66 @@ describe('NotificacionesService', () => {
       mockPrismaService.notificacion.create.mockRejectedValueOnce(Object.assign(new Error('duplicado'), { code: 'P2002' }));
 
       await service.verificarRecordatoriosAptitud(ahora);
-      await service.verificarRecordatoriosAptitud(ahora);
+
+      expect(mockPrismaService.notificacion.create).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('T22: avisos preventivos de relevo RN01', () => {
+    const ahora = new Date('2026-10-27T12:00:00.000Z');
+    const crearTramo = (idTramo: string, antiguedadMinutos: number, esNocturno: boolean) => ({
+      idTramo,
+      idSalida: `salida-${idTramo}`,
+      idPiloto: 'piloto-1',
+      idCopiloto: 'copiloto-1',
+      inicioConduccionContinua: new Date(ahora.getTime() - antiguedadMinutos * 60_000),
+      esNocturno,
+    });
+
+    it('avisa a piloto y copiloto cuando la conducción nocturna lleva 3 h 46 min', async () => {
+      mockRelevo.listarTramosActivos.mockResolvedValue([crearTramo('noche-dentro', 226, true)]);
+      mockPrismaService.notificacion.create.mockResolvedValue({});
+
+      await service.evaluarAvisosRelevo(ahora);
 
       expect(mockPrismaService.notificacion.create).toHaveBeenCalledTimes(2);
+      expect(mockPrismaService.notificacion.create).toHaveBeenCalledWith({ data: expect.objectContaining({
+        id_usuario: 'piloto-1', tipo: 'aviso_relevo', clave_idempotencia: 'aviso_relevo:noche-dentro:piloto-1',
+      }) });
+      expect(mockPrismaService.notificacion.create).toHaveBeenCalledWith({ data: expect.objectContaining({
+        id_usuario: 'copiloto-1', tipo: 'aviso_relevo', clave_idempotencia: 'aviso_relevo:noche-dentro:copiloto-1',
+      }) });
+    });
+
+    it('no avisa cuando aún faltan más de 15 minutos para el límite nocturno', async () => {
+      mockRelevo.listarTramosActivos.mockResolvedValue([crearTramo('noche-antes', 210, true)]);
+      await service.evaluarAvisosRelevo(ahora);
+      expect(mockPrismaService.notificacion.create).not.toHaveBeenCalled();
+    });
+
+    it('avisa a la pareja dentro de los 15 minutos previos al límite diurno de 5 horas', async () => {
+      mockRelevo.listarTramosActivos.mockResolvedValue([crearTramo('dia-dentro', 286, false)]);
+      mockPrismaService.notificacion.create.mockResolvedValue({});
+      await service.evaluarAvisosRelevo(ahora);
+      expect(mockPrismaService.notificacion.create).toHaveBeenCalledTimes(2);
+      expect(mockPrismaService.notificacion.create).toHaveBeenCalledWith({ data: expect.objectContaining({
+        id_usuario: 'piloto-1', tipo: 'aviso_relevo', clave_idempotencia: 'aviso_relevo:dia-dentro:piloto-1',
+      }) });
+      expect(mockPrismaService.notificacion.create).toHaveBeenCalledWith({ data: expect.objectContaining({
+        id_usuario: 'copiloto-1', tipo: 'aviso_relevo', clave_idempotencia: 'aviso_relevo:dia-dentro:copiloto-1',
+      }) });
+    });
+
+    it('ignora duplicados por clave única en ejecuciones repetidas', async () => {
+      mockRelevo.listarTramosActivos.mockResolvedValue([crearTramo('repetido', 226, true)]);
+      mockPrismaService.notificacion.create.mockRejectedValue(Object.assign(new Error('duplicado'), { code: 'P2002' }));
+      await expect(service.evaluarAvisosRelevo(ahora)).resolves.toBeUndefined();
+      await expect(service.evaluarAvisosRelevo(ahora)).resolves.toBeUndefined();
+      expect(mockPrismaService.notificacion.create).toHaveBeenCalledTimes(4);
+      expect(mockPrismaService.notificacion.create.mock.calls.map((llamada) => llamada[0].data.clave_idempotencia)).toEqual([
+        'aviso_relevo:repetido:piloto-1', 'aviso_relevo:repetido:copiloto-1',
+        'aviso_relevo:repetido:piloto-1', 'aviso_relevo:repetido:copiloto-1',
+      ]);
     });
   });
 

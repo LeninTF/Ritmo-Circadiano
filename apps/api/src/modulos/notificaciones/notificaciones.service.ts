@@ -15,6 +15,16 @@ import {
   RECORDATORIOS_APTITUD_PORT,
   type RecordatoriosAptitudPort,
 } from './recordatorios-aptitud.port';
+import {
+  RELEVO_CONDUCCION_PORT,
+  RelevoConduccionNoDisponibleAdapter,
+  type RelevoConduccionPort,
+} from './relevo-conduccion.port';
+
+const LIMITE_CONDUCCION_DIURNA_H = 5;
+const LIMITE_CONDUCCION_NOCTURNA_H = 4;
+const MINUTOS_ANTICIPACION_RELEVO = 15;
+const MS_POR_MINUTO = 60_000;
 
 @Injectable()
 export class NotificacionesService {
@@ -26,6 +36,9 @@ export class NotificacionesService {
     @Optional()
     @Inject(RECORDATORIOS_APTITUD_PORT)
     private readonly recordatoriosAptitud?: RecordatoriosAptitudPort,
+    @Optional()
+    @Inject(RELEVO_CONDUCCION_PORT)
+    private readonly relevoConduccion: RelevoConduccionPort = new RelevoConduccionNoDisponibleAdapter(),
   ) {
     const publicKey = this.configService.get<string>('VAPID_PUBLIC_KEY');
     const privateKey = this.configService.get<string>('VAPID_PRIVATE_KEY');
@@ -35,6 +48,35 @@ export class NotificacionesService {
         publicKey,
         privateKey,
       );
+    }
+  }
+
+  async evaluarAvisosRelevo(ahora = new Date()): Promise<void> {
+    const tramos = await this.relevoConduccion.listarTramosActivos(ahora);
+    for (const tramo of tramos) {
+      const limiteMinutos = (tramo.esNocturno ? LIMITE_CONDUCCION_NOCTURNA_H : LIMITE_CONDUCCION_DIURNA_H) * 60;
+      const minutosTranscurridos = (ahora.getTime() - tramo.inicioConduccionContinua.getTime()) / MS_POR_MINUTO;
+      if (minutosTranscurridos < limiteMinutos - MINUTOS_ANTICIPACION_RELEVO || minutosTranscurridos >= limiteMinutos) continue;
+
+      const destinatarios = [...new Set([tramo.idPiloto, tramo.idCopiloto].filter((id): id is string => Boolean(id)))];
+      for (const idUsuario of destinatarios) {
+        const claveIdempotencia = `aviso_relevo:${tramo.idTramo}:${idUsuario}`;
+        try {
+          await this.prisma.notificacion.create({
+            data: {
+              id_usuario: idUsuario,
+              id_turno: tramo.idSalida,
+              tipo: 'aviso_relevo',
+              programada_para: ahora,
+              estado: 'pendiente',
+              abierta: false,
+              clave_idempotencia: claveIdempotencia,
+            },
+          });
+        } catch (error: unknown) {
+          if (!this.esDuplicado(error)) throw error;
+        }
+      }
     }
   }
 
@@ -198,6 +240,7 @@ export class NotificacionesService {
   @Cron(CronExpression.EVERY_MINUTE)
   async procesarNotificacionesPendientes(): Promise<void> {
     const ahora = new Date();
+    await this.evaluarAvisosRelevo(ahora);
     const pendientes = await this.prisma.notificacion.findMany({
       where: {
         estado: 'pendiente',
@@ -212,9 +255,12 @@ export class NotificacionesService {
           where: { id_usuario: notif.id_usuario },
         });
 
+        const esAvisoRelevo = notif.tipo === 'aviso_relevo';
         const payloadPush = JSON.stringify({
-          title: `CircaRuta (${notif.tipo})`,
-          body: `Es hora de tu recordatorio preventivo: ${notif.tipo}`,
+          title: esAvisoRelevo ? 'Aviso de relevo preventivo' : `CircaRuta (${notif.tipo})`,
+          body: esAvisoRelevo
+            ? 'Se aproxima el límite de conducción continua. Coordine el relevo de conducción.'
+            : `Es hora de tu recordatorio preventivo: ${notif.tipo}`,
           data: { id_notificacion: notif.id_notificacion, tipo: notif.tipo },
         });
 

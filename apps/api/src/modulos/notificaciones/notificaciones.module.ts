@@ -3,6 +3,7 @@ import { NotificacionesController } from './notificaciones.controller';
 import { NotificacionesService } from './notificaciones.service';
 import { RECORDATORIOS_APTITUD_PORT } from './recordatorios-aptitud.port';
 import { RecordatoriosAptitudPrismaAdapter } from './recordatorios-aptitud.prisma-adapter';
+import { RELEVO_CONDUCCION_PORT, RelevoConduccionNoDisponibleAdapter } from './relevo-conduccion.port';
 
 @Module({
   controllers: [NotificacionesController],
@@ -12,6 +13,11 @@ import { RecordatoriosAptitudPrismaAdapter } from './recordatorios-aptitud.prism
     {
       provide: RECORDATORIOS_APTITUD_PORT,
       useExisting: RecordatoriosAptitudPrismaAdapter,
+    },
+    RelevoConduccionNoDisponibleAdapter,
+    {
+      provide: RELEVO_CONDUCCION_PORT,
+      useExisting: RelevoConduccionNoDisponibleAdapter,
     },
   ],
   exports: [NotificacionesService],
