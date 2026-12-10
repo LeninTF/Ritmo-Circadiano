@@ -3,6 +3,22 @@ import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient } from '../apps/api/src/generated/prisma/client';
 import { sembrarIdentidad } from './seeds/identidad';
 
+// IT-04 · Fase H (PROPUESTO · D-01): jornada acumulada RNAT de 10 h segun docs/fase-h/notas/t06-rnat-vigente.md.
+// Sin las claves de D-09 ni D-10 mientras sigan pendientes. Referencia normativa en docs/fase-h/.
+const PARAMETROS_FASE_H: readonly { clave: string; valor: string }[] = [
+  { clave: 'rnat_jornada_max_24h', valor: '10' },
+  { clave: 'rnat_conduccion_continua_diurna_h', valor: '5' },
+  { clave: 'rnat_conduccion_continua_nocturna_h', valor: '4' },
+  { clave: 'rnat_nocturno_inicio', valor: '22:00' },
+  { clave: 'rnat_nocturno_fin', valor: '05:59' },
+  { clave: 'relevo_aviso_previo_min', valor: '15' },
+  { clave: 'aptitud_hora_limite_min', valor: '60' },
+  { clave: 'k_anonimato_min', valor: '5' },
+  { clave: 'consentimiento_version_vigente', valor: '1.0' },
+  { clave: 'velocimetro_habilitado', valor: 'false' },
+  { clave: 'velocidad_alerta_kmh', valor: '90' },
+];
+
 async function main(): Promise<void> {
   const prisma = new PrismaClient({
     adapter: new PrismaPg({ connectionString: process.env['DATABASE_URL'] }),
@@ -19,6 +35,14 @@ async function main(): Promise<void> {
       update: {},
       create: { clave: 'alerta_salida_incompleta_horas', valor: '2' },
     });
+
+    for (const p of PARAMETROS_FASE_H) {
+      await prisma.parametroSistema.upsert({
+        where: { clave: p.clave },
+        update: {},
+        create: { clave: p.clave, valor: p.valor },
+      });
+    }
 
     await sembrarIdentidad(prisma);
 

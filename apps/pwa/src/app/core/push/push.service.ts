@@ -13,6 +13,7 @@ export type ResultadoSuscripcion = 'suscrito' | 'ios-sin-instalar' | 'no-disponi
 const RUTA_POR_TIPO: Record<string, string> = {
   corte_cafeina: '/cafeina',
   alerta_salida_incompleta: '/turnos',
+  recordatorio_aptitud: '/aptitud',
 };
 
 @Injectable({ providedIn: 'root' })

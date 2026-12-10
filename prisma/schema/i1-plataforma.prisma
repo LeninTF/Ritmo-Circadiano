@@ -13,6 +13,7 @@ enum Rol {
   trabajador
   jefe_operaciones
   despachador
+  rrhh
   administrador
 
   @@map("rol")
@@ -57,6 +58,8 @@ model Usuario {
   evaluaciones Evaluacion[]
   /// Inversa de la FK de I5 (RF12).
   aptitudes    AptitudPresalida[]
+  /// Historial versionado del consentimiento (T09, Brecha ERD propuesta · D-03).
+  consentimientos ConsentimientoUsuario[]
 
   @@map("usuario")
 }
@@ -103,4 +106,25 @@ model AuditLog {
 
   @@index([fecha])
   @@map("audit_log")
+}
+
+enum MedioConsentimiento {
+  app
+  papel
+}
+
+/// Consentimiento versionado (T09, I1-10). Brecha ERD: tabla fuera de CLAUDE.md §8
+/// (PROPUESTO · D-03). Una fila por aceptacion; revocar fija revocado_en.
+/// Cascada: DELETE /me la borra (Ley 29733).
+model ConsentimientoUsuario {
+  id         String              @id @default(uuid()) @db.Uuid
+  idUsuario  String              @map("id_usuario") @db.Uuid
+  version    String              @db.VarChar(10)
+  aceptadoEn DateTime            @default(now()) @map("aceptado_en") @db.Timestamptz()
+  revocadoEn DateTime?           @map("revocado_en") @db.Timestamptz()
+  medio      MedioConsentimiento @default(app)
+  usuario    Usuario             @relation(fields: [idUsuario], references: [id], onDelete: Cascade)
+
+  @@index([idUsuario, version])
+  @@map("consentimiento_usuario")
 }
