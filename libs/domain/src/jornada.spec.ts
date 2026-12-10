@@ -2,6 +2,7 @@ import {
   detectarTurnoNocturno,
   validarDescansoMinimo,
   validarJornadaRN01,
+  verificarAvisoRelevoRN01,
 } from './jornada';
 
 describe('validarJornadaRN01 (RN01, ventana movil de 24 h)', () => {
@@ -150,4 +151,46 @@ describe('limites inyectados (parametro_sistema)', () => {
     expect(validarDescansoMinimo('2026-10-20T00:00:00Z', '2026-10-20T11:00:00Z').esSuficiente).toBe(true);
     expect(validarDescansoMinimo('2026-10-20T00:00:00Z', '2026-10-20T10:59:00Z').esSuficiente).toBe(false);
   });
+describe('verificarAvisoRelevoRN01 (T22)', () => {
+  it('tramo diurno (limite 5h): no avisa a las 4h, avisa a las 4h 45min (umbral 4.75h) y detecta superado a las 5.1h', () => {
+    const r1 = verificarAvisoRelevoRN01({ horasConduccionActuales: 4.0, esNocturno: false });
+    expect(r1.debeAvisar).toBe(false);
+    expect(r1.superado).toBe(false);
+    expect(r1.limiteContinuo).toBe(5);
+
+    const r2 = verificarAvisoRelevoRN01({ horasConduccionActuales: 4.75, esNocturno: false });
+    expect(r2.debeAvisar).toBe(true);
+    expect(r2.superado).toBe(false);
+    expect(r2.minutosRestantes).toBe(15);
+
+    const r3 = verificarAvisoRelevoRN01({ horasConduccionActuales: 5.1, esNocturno: false });
+    expect(r3.debeAvisar).toBe(false);
+    expect(r3.superado).toBe(true);
+    expect(r3.minutosRestantes).toBe(0);
+  });
+
+  it('tramo nocturno (limite 4h): no avisa a las 3h, avisa a las 3h 45min (umbral 3.75h) y detecta superado a las 4.1h', () => {
+    const r1 = verificarAvisoRelevoRN01({ horasConduccionActuales: 3.0, esNocturno: true });
+    expect(r1.debeAvisar).toBe(false);
+    expect(r1.superado).toBe(false);
+    expect(r1.limiteContinuo).toBe(4);
+
+    const r2 = verificarAvisoRelevoRN01({ horasConduccionActuales: 3.75, esNocturno: true });
+    expect(r2.debeAvisar).toBe(true);
+    expect(r2.superado).toBe(false);
+    expect(r2.minutosRestantes).toBe(15);
+  });
+
+  it('soporta limites inyectados', () => {
+    const r = verificarAvisoRelevoRN01({
+      limites: { maxDiurnaH: 6 },
+      horasConduccionActuales: 5.75,
+      esNocturno: false,
+    });
+    expect(r.limiteContinuo).toBe(6);
+    expect(r.umbralAviso).toBe(5.75);
+    expect(r.debeAvisar).toBe(true);
+  });
+});
+
 });

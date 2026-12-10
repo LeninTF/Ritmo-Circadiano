@@ -148,4 +148,15 @@ export interface AsignarSalidaDto {
   idUsuarioPiloto: string;
   idUsuarioCopiloto: string;
 }
+export const ALERTA_AVISO_RELEVO = 'AlertaAvisoRelevo';
+
+export interface AvisoRelevoEvento {
+  idSalida: string;
+  idPiloto: string;
+  idCopiloto: string;
+  horasConduccionActuales: number;
+  minutosRestantes: number;
+  esNocturno: boolean;
+}
+
 

@@ -85,6 +85,46 @@ export function validarJornadaRN01(input: ValidacionJornadaInput): ValidacionJor
   };
 }
 
+export interface AvisoRelevoInput {
+  limites?: LimitesJornada;
+  horasConduccionActuales: number;
+  esNocturno?: boolean;
+  minutosAnticipacion?: number;
+}
+
+export interface AvisoRelevoResultado {
+  limiteContinuo: number;
+  umbralAviso: number;
+  debeAvisar: boolean;
+  minutosRestantes: number;
+  superado: boolean;
+}
+
+/**
+ * RN01: Aviso preventivo de relevo. Se dispara 15 minutos antes de alcanzar
+ * el límite de conducción continua (4 h en tramo nocturno, 5 h en tramo diurno).
+ */
+export function verificarAvisoRelevoRN01(input: AvisoRelevoInput): AvisoRelevoResultado {
+  const maxDiurnaH = input.limites?.maxDiurnaH ?? CONDUCCION_MAX_DIURNA_H;
+  const maxNocturnaH = input.limites?.maxNocturnaH ?? CONDUCCION_MAX_NOCTURNA_H;
+  const limiteContinuo = input.esNocturno ? maxNocturnaH : maxDiurnaH;
+  const anticipacionHoras = (input.minutosAnticipacion ?? 15) / 60;
+  const umbralAviso = limiteContinuo - anticipacionHoras;
+
+  const horasActuales = input.horasConduccionActuales;
+  const debeAvisar = horasActuales >= umbralAviso && horasActuales < limiteContinuo;
+  const superado = horasActuales >= limiteContinuo;
+  const minutosRestantes = Math.max(0, Math.round((limiteContinuo - horasActuales) * 60));
+
+  return {
+    limiteContinuo,
+    umbralAviso,
+    debeAvisar,
+    minutosRestantes,
+    superado,
+  };
+}
+
 export interface ValidacionDescansoResultado {
   horasDescanso: number;
   esSuficiente: boolean;
