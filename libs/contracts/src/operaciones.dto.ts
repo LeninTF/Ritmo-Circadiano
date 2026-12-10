@@ -7,11 +7,39 @@ export interface TrabajadorResumenDto {
 
 export interface RutaDto {
   id: string;
+  codigo?: string | null;
   origen: string;
   destino: string;
+  paradas?: string | null;
+  distanciaKm: number;
   duracionEstimadaHoras: number;
+  esNocturno: boolean;
   activa: boolean;
+  creadoEn?: string;
+  actualizadoEn?: string;
 }
+
+export interface CrearRutaDto {
+  codigo?: string;
+  origen: string;
+  destino: string;
+  paradas?: string;
+  distanciaKm: number;
+  duracionEstimadaHoras: number;
+  esNocturno?: boolean;
+}
+
+export interface ActualizarRutaDto {
+  codigo?: string;
+  origen?: string;
+  destino?: string;
+  paradas?: string;
+  distanciaKm?: number;
+  duracionEstimadaHoras?: number;
+  esNocturno?: boolean;
+  activa?: boolean;
+}
+
 
 export interface TurnoDto {
   id: string;
