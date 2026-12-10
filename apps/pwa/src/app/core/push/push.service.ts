@@ -14,6 +14,7 @@ const RUTA_POR_TIPO: Record<string, string> = {
   corte_cafeina: '/cafeina',
   alerta_salida_incompleta: '/turnos',
   recordatorio_aptitud: '/aptitud',
+  aviso_relevo: '/turnos',
 };
 
 @Injectable({ providedIn: 'root' })
