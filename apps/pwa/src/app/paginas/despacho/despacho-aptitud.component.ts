@@ -131,10 +131,7 @@ const MENSAJE_POR_ESTADO: Record<number, string> = {
               Turno (UUID)
               <input type="text" id="idTurno" formControlName="idTurno" />
             </label>
-            <label for="motivo">
-              Motivo operativo (RN12)
-              <input type="text" id="motivo" formControlName="motivo" />
-            </label>
+            <p id="motivo">Motivo registrado: no disponible (genérico, sin datos de salud).</p>
             <div class="acciones">
               <button class="boton" type="submit" [disabled]="enviandoReasignacion() || formReasignacion.invalid">
                 Enviar propuesta
@@ -163,7 +160,6 @@ export class DespachoAptitudComponent {
   protected readonly formReasignacion = this.fb.group({
     idTrabajadorReten: ['', [Validators.required]],
     idTurno: ['', [Validators.required]],
-    motivo: ['Cobertura operativa por semáforo rojo (RN12)', [Validators.required, Validators.maxLength(250)]],
   });
 
   protected readonly trabajadores = signal<readonly EstadoOperativoTrabajadorDto[]>([]);
@@ -214,7 +210,6 @@ export class DespachoAptitudComponent {
     this.formReasignacion.reset({
       idTrabajadorReten: primerReten?.idUsuario ?? '',
       idTurno: trabajador.idTurno ?? '',
-      motivo: 'Cobertura operativa por semáforo rojo (RN12)',
     });
   }
 
@@ -228,12 +223,13 @@ export class DespachoAptitudComponent {
       this.formReasignacion.markAllAsTouched();
       return;
     }
-    const { idTrabajadorReten, idTurno, motivo } = this.formReasignacion.getRawValue();
+    const { idTrabajadorReten, idTurno } = this.formReasignacion.getRawValue();
     const dto: ProponerReasignacionDto = {
       idTrabajadorOriginal: seleccionado.idUsuario,
       idTrabajadorReten,
       idTurno,
-      motivo: motivo.trim(),
+      // PROPUESTO · D-07. Literal tipado: un import de valor desde contracts arrastraria @nestjs/swagger al bundle.
+      motivo: 'no_disponible',
     };
 
     this.enviandoReasignacion.set(true);

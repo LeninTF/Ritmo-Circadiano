@@ -1,6 +1,10 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsNotEmpty, IsString, IsUUID, MaxLength } from 'class-validator';
-import type { ProponerReasignacionDto as ProponerReasignacionContrato } from '@circadiano/contracts';
+import { IsIn, IsUUID } from 'class-validator';
+import {
+  MOTIVO_REASIGNACION_GENERICO,
+  type MotivoReasignacion,
+  type ProponerReasignacionDto as ProponerReasignacionContrato,
+} from '@circadiano/contracts';
 
 export class ProponerReasignacionApiDto implements ProponerReasignacionContrato {
   @ApiProperty({ description: 'ID del trabajador original (UUID)', format: 'uuid' })
@@ -16,11 +20,10 @@ export class ProponerReasignacionApiDto implements ProponerReasignacionContrato 
   idTurno!: string;
 
   @ApiProperty({
-    description: 'Motivo operativo de la reasignacion (RN12 / SC-07, sin datos clinicos)',
-    example: 'Cobertura operativa por semaforo rojo (RN12)',
+    description: 'Motivo generico (PROPUESTO · D-07). Sin texto libre ni datos de salud.',
+    enum: [MOTIVO_REASIGNACION_GENERICO],
+    example: MOTIVO_REASIGNACION_GENERICO,
   })
-  @IsString()
-  @IsNotEmpty()
-  @MaxLength(250)
-  motivo!: string;
+  @IsIn([MOTIVO_REASIGNACION_GENERICO])
+  motivo!: MotivoReasignacion;
 }

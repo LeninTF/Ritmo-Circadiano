@@ -104,14 +104,14 @@ describe('DespachoAptitudComponent (T02, SC-07, RN10, RN12)', () => {
       idTrabajadorOriginal: 'u-1',
       idTrabajadorReten: 'u-3',
       idTurno: 't-1',
-      motivo: 'Cobertura operativa por semáforo rojo (RN12)',
+      motivo: 'no_disponible',
     });
     reqReasig.flush({
       idPropuesta: 'prop-1',
       idTrabajadorOriginal: 'u-1',
       idTrabajadorReten: 'u-3',
       idTurno: 't-1',
-      motivo: 'Cobertura operativa por semáforo rojo (RN12)',
+      motivo: 'no_disponible',
       estado: 'propuesta',
       creadaEn: '2026-10-24T12:00:00Z',
     });
