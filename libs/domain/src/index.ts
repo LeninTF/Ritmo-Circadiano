@@ -13,3 +13,5 @@ export * from './k-anonymity';
 export * from './jornada';
 export * from './privacidad';
 export * from './aptitud';
+export * from './disponibilidad';
+
