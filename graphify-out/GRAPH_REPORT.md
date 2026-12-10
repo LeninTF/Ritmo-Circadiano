@@ -1,7 +1,7 @@
 # Graph Report - Ritmo-Circadiano  (2026-12-10)
 
 ## Corpus Check
-- 416 files · ~196,899 words
+- 416 files · ~196,905 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 27 file(s) not represented in the graph (top: (none) 10, .prisma 6, .scss 5)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `7b2fdb86`
+- Built from commit: `6c3b5cbe`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -208,8 +208,8 @@
 5. `@angular/common` - 48 edges
 6. `OfflineStoreService` - 44 edges
 7. `Roles()` - 42 edges
-8. `@nestjs/swagger` - 40 edges
-9. `UsuarioActual` - 40 edges
+8. `UsuarioActual` - 40 edges
+9. `@nestjs/swagger` - 40 edges
 10. `environment` - 34 edges
 
 ## Surprising Connections (you probably didn't know these)
@@ -219,10 +219,10 @@
   CLAUDE.md → apps/pwa/src/app/core/offline/outbox.service.ts
 - `1. Hallazgo` --references--> `OutboxService`  [INFERRED]
   docs/fase-h/sc-11/04-rn09-especificacion.md → apps/pwa/src/app/core/offline/outbox.service.ts
-- `2. Evidencia en el repo` --references--> `calcularAptitudPresalida()`  [INFERRED]
-  docs/fase-h/sc-11/04-rn09-especificacion.md → libs/domain/src/aptitud.ts
 - `Pasos (👤)` --references--> `OutboxService`  [INFERRED]
   docs/produccion.md → apps/pwa/src/app/core/offline/outbox.service.ts
+- `Fase 2 — Componentes compartidos (dueño I4)` --references--> `ColorSemaforo`  [INFERRED]
+  tasks/plan.md → libs/contracts/src/semaforo.ts
 
 ## Import Cycles
 - None detected.
@@ -766,7 +766,7 @@ Cohesion: 0.50
 Nodes (3): ContextoWhatsAppDespachador, crearEnlaceWhatsAppDespachador(), EstadoEnlaceWhatsApp
 
 ## Knowledge Gaps
-- **66 isolated node(s):** `@angular-devkit/core`, `@angular-devkit/schematics`, `@angular/build`, `@angular/cli`, `@angular/compiler-cli` (+61 more)
+- **66 isolated node(s):** `./tsconfig.json`, `../../tsconfig.base.json`, `../../tsconfig.base.json`, `../../tsconfig.base.json`, `./tsconfig.json` (+61 more)
   These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 1343 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **67 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
@@ -774,16 +774,16 @@ Nodes (3): ContextoWhatsAppDespachador, crearEnlaceWhatsAppDespachador(), Estado
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `@nestjs/common` connect `@nestjs/common` to `ausencias.service.ts`, `sync.controller.ts`, `api/src/main.ts`, `aptitud.controller.ts`, `DiarioService`, `registro.service.ts`, `areas.controller.ts`, `PrismaService`, `app.module.ts`, `salud.controller.ts`, `RolesGuard`, `package.json`, `controllers/circadiano/circadiano.controller.ts`, `circadiano/circadiano.service.ts`, `notificaciones.service.ts`, `plataforma/despacho/despacho.service.ts`, `services/circadiano.service.ts`, `modulos/indicadores/indicadores.service.ts`, `rrhh.controller.ts`, `prisma.service.ts`, `despachador-acceso.e2e.spec.ts`, `contracts/src/index.ts`?**
-  _High betweenness centrality (0.082) - this node is a cross-community bridge._
-- **What connects `@angular-devkit/core`, `@angular-devkit/schematics`, `@angular/build` to the rest of the system?**
+  _High betweenness centrality (0.075) - this node is a cross-community bridge._
+- **What connects `./tsconfig.json`, `../../tsconfig.base.json`, `../../tsconfig.base.json` to the rest of the system?**
   _66 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `ausencias.service.ts` be split into smaller, more focused modules?**
   _Cohesion score 0.08108108108108109 - nodes in this community are weakly interconnected._
 - **Why does `@angular/core` connect `@angular/core` to `sesion.service.ts`, `diario/diario.service.ts`, `GeoService`, `app.ts`, `paginas/cafeina/cafeina.service.ts`, `mi-consumo.component.ts`, `historial.component.ts`, `@angular/common`, `app.routes.ts`, `services/circadiano.service.ts`, `offline-store.service.ts`, `mi-consumo.component.spec.ts`, `BebidaDto`, `aptitud.component.ts`, `app.module.ts`, `package.json`, `outbox.service.spec.ts`?**
-  _High betweenness centrality (0.056) - this node is a cross-community bridge._
+  _High betweenness centrality (0.062) - this node is a cross-community bridge._
 - **Should `sync.controller.ts` be split into smaller, more focused modules?**
   _Cohesion score 0.056150600454397924 - nodes in this community are weakly interconnected._
 - **Why does `UsuarioJwtPayload` connect `@nestjs/common` to `ausencias.service.ts`, `sync.controller.ts`, `AuthService`, `.calcularResidual`, `aptitud.controller.ts`, `ConsentimientoService`, `DiarioService`, `.registrarIngesta`, `sesion.service.ts`, `Rol`, `UsuarioDto`, `Roles`, `NotificacionesService`, `notificaciones.service.ts`, `UsuariosService`, `HistorialController`, `CircadianoController`, `despachador-acceso.e2e.spec.ts`, `.crearAptitud`, `DespachoController`, `contracts/src/index.ts`?**
-  _High betweenness centrality (0.036) - this node is a cross-community bridge._
+  _High betweenness centrality (0.034) - this node is a cross-community bridge._
 - **Should `dependencies` be split into smaller, more focused modules?**
   _Cohesion score 0.06060606060606061 - nodes in this community are weakly interconnected._
