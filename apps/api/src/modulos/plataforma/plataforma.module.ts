@@ -12,6 +12,9 @@ import { ParametrosController } from './parametros/parametros.controller';
 import { ParametrosService } from './parametros/parametros.service';
 import { RrhhController } from './rrhh/rrhh.controller';
 import { RrhhService } from './rrhh/rrhh.service';
+import { ConsentimientoController } from './consentimiento/consentimiento.controller';
+import { ConsentimientoVigenteGuard } from './consentimiento/consentimiento-vigente.guard';
+import { ConsentimientoService } from './consentimiento/consentimiento.service';
 import { CuentaController } from './usuarios/cuenta.controller';
 import { UsuariosAdminController } from './usuarios/usuarios-admin.controller';
 import { UsuariosService } from './usuarios/usuarios.service';
@@ -21,6 +24,7 @@ import { UsuariosService } from './usuarios/usuarios.service';
   controllers: [
     AreasController,
     CuentaController,
+    ConsentimientoController,
     UsuariosAdminController,
     ParametrosController,
     ExportacionController,
@@ -31,11 +35,20 @@ import { UsuariosService } from './usuarios/usuarios.service';
     AreasService,
     UsuariosService,
     ParametrosService,
+    ConsentimientoService,
+    ConsentimientoVigenteGuard,
     ExportacionService,
     DespachoService,
     RrhhService,
     { provide: APP_INTERCEPTOR, useClass: AuditInterceptor },
   ],
-  exports: [AuthModule, ParametrosService, UsuariosService, DespachoService],
+  exports: [
+    AuthModule,
+    ParametrosService,
+    UsuariosService,
+    DespachoService,
+    ConsentimientoService,
+    ConsentimientoVigenteGuard,
+  ],
 })
 export class PlataformaModule {}

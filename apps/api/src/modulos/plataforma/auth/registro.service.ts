@@ -5,7 +5,9 @@ import {
 } from '@nestjs/common';
 import * as argon2 from 'argon2';
 import {
+  CLAVE_CONSENTIMIENTO_VERSION,
   CODIGOS_ERROR,
+  CONSENTIMIENTO_VERSION_DEFECTO,
   type RegistroDto,
   type UsuarioDto,
 } from '@circadiano/contracts';
@@ -38,11 +40,17 @@ export class RegistroService {
       });
     }
 
+    // Lectura directa: ParametrosService vive en PlataformaModule, que importa este modulo.
+    const parametro = await this.prisma.parametroSistema.findUnique({
+      where: { clave: CLAVE_CONSENTIMIENTO_VERSION },
+    });
+    const versionConsentimiento = parametro?.valor ?? CONSENTIMIENTO_VERSION_DEFECTO;
     const correo = dto.correo.trim().toLowerCase();
     const hashClave = await argon2.hash(dto.clave);
 
     for (let intento = 1; ; intento++) {
       try {
+        const ahora = new Date();
         const usuario = await this.prisma.usuario.create({
           data: {
             idArea: dto.idArea,
@@ -54,7 +62,9 @@ export class RegistroService {
             rangoEdad: dto.rangoEdad,
             sexo: dto.sexo,
             consentimiento: true,
-            fechaConsentimiento: new Date(),
+            fechaConsentimiento: ahora,
+            // T09: version vigente aceptada en el mismo instante del registro.
+            consentimientos: { create: { version: versionConsentimiento, aceptadoEn: ahora, medio: 'app' } },
           },
         });
         return {

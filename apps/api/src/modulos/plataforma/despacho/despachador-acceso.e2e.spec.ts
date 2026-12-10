@@ -1,3 +1,4 @@
+import { ConsentimientoService } from '../consentimiento';
 import { randomBytes, randomUUID } from 'node:crypto';
 import { Logger, ValidationPipe, type INestApplication } from '@nestjs/common';
 import { APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
@@ -119,6 +120,8 @@ describe('T08 · Rol despachador: RBAC (403), estado operativo, reasignacion y a
       ],
       providers: [
         DespachoService,
+        // RN11: el guard de consentimiento se prueba en consentimiento.service.spec.ts.
+        { provide: ConsentimientoService, useValue: { estado: () => Promise.resolve({ vigente: true }) } },
         { provide: PrismaService, useValue: prismaMock },
         { provide: PROVEEDOR_ESTADO_OPERATIVO, useValue: proveedorMock },
         { provide: ParametrosService, useValue: { listar: jest.fn(), actualizar: jest.fn() } },
