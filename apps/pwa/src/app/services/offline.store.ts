@@ -36,8 +36,10 @@ export class OfflineStore {
     const start = performance.now();
     const solar = calcularEventosSolares(params.lat, params.lng, params.fecha);
     const cfg: ConfiguracionMotor = { versionAlgoritmo: '1.0.0', semividaH: 5, umbralCafeinaMg: 50 };
+    // Determinar si es turno nocturno (heurística simple: si termina después de las 20:00 o empieza antes de las 6:00)
+    const esNocturno = params.turnoFin.getHours() >= 20 || params.turnoInicio.getHours() < 6;
     const plan = generarPlan(
-      { inicioTurno: params.turnoInicio, finTurno: params.turnoFin },
+      { inicioTurno: params.turnoInicio, finTurno: params.turnoFin, esNocturno },
       params.cronotipo as any,
       solar,
       [],

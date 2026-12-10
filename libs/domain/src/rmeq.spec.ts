@@ -6,7 +6,7 @@ import {
   clasificarCronotipoDesdeRespuestas,
   sumarRespuestasRmeq,
 } from './rmeq';
-import type { RespuestasRmeq } from './rmeq';
+import type { RespuestasRmeq } from '@circadiano/contracts';
 
 describe('sumarRespuestasRmeq', () => {
   it('suma correctamente las 5 respuestas', () => {
@@ -54,6 +54,12 @@ describe('clasificarCronotipo — todos los rangos (RN07)', () => {
 describe('clasificarCronotipoDesdeRespuestas', () => {
   it('respuestas que suman 5 → vespertino_definido', () => {
     const r: RespuestasRmeq = { p1: 1, p2: 1, p3: 1, p4: 1, p5: 1 };
+    expect(clasificarCronotipoDesdeRespuestas(r)).toBe('vespertino_definido');
+  });
+
+  it('el mínimo real del rMEQ (ítem 5 = 0) suma 4 → vespertino_definido', () => {
+    const r: RespuestasRmeq = { p1: 1, p2: 1, p3: 1, p4: 1, p5: 0 };
+    expect(sumarRespuestasRmeq(r)).toBe(4);
     expect(clasificarCronotipoDesdeRespuestas(r)).toBe('vespertino_definido');
   });
 

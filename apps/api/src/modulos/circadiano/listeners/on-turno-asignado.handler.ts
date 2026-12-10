@@ -11,10 +11,8 @@ export class OnTurnoAsignadoHandler {
   @OnEvent(TURNO_ASIGNADO)
   async handleTurnoAsignado(payload: { idTurno: string; idUsuario: string; fecha: string }) {
     const dto: GenerarPlanDto = {
-      idUsuario: payload.idUsuario,
-      fecha: payload.fecha,
       idTurno: payload.idTurno,
     };
-    await this.circadianoService.generarPlanParaUsuario(dto);
+    await this.circadianoService.generarPlanParaUsuario(payload.idUsuario, dto);
   }
 }

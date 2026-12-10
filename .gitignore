@@ -10,6 +10,8 @@ coverage/
 .env
 .env.*
 !.env.example
+# Puerto de la PWA en desarrollo; no es secreto.
+!apps/pwa/.env.serve
 
 # herramientas locales
 .qodo/
@@ -24,3 +26,14 @@ Thumbs.db
 *.log
 
 .angular
+
+# graphify: solo se versiona graph.json, graph.html, GRAPH_REPORT.md y las etiquetas
+graphify-out/cache/
+graphify-out/20*/
+graphify-out/manifest.json
+graphify-out/.graphify_python
+graphify-out/.graphify_root
+graphify-out/.graphify_detect.json
+graphify-out/.graphify_labels.pending.json
+graphify-out/.graphify_analysis.json
+respaldos/

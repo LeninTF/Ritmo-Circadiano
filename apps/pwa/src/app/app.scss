@@ -1,40 +1,198 @@
+// Shell PWA (CLAUDE.md §14): cabecera, contenido y tab bar inferior de 4 pestañas.
 :host {
+  display: block;
+  min-height: 100dvh;
+  color: var(--color-texto);
+  background: var(--color-fondo);
+}
+
+svg {
+  width: 24px;
+  height: 24px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.shell {
   display: flex;
   flex-direction: column;
+  width: 100%;
   min-height: 100dvh;
 }
 
 .cabecera {
-  padding: 0.75rem 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.75rem max(1.25rem, env(safe-area-inset-left));
   border-bottom: 1px solid var(--color-borde);
+  background: var(--color-superficie);
+}
+
+.marca {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-width: 0;
+  min-height: var(--alto-tactil);
+  color: var(--color-texto);
+  font-size: 1.0625rem;
+  font-weight: 700;
+  text-decoration: none;
+
+  &__icono {
+    width: 32px;
+    height: 32px;
+    color: var(--color-primario);
+    stroke-width: 24;
+  }
+
+  &__sol {
+    fill: var(--color-alerta);
+    stroke: none;
+  }
+
+  .relleno {
+    fill: currentColor;
+    stroke: none;
+  }
+}
+
+.cabecera__acciones {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.boton-tema {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-width: var(--alto-tactil);
+  min-height: var(--alto-tactil);
+  padding: 0 0.875rem;
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-boton);
+  background: var(--color-superficie);
+  color: var(--color-texto);
+  font: inherit;
+  font-size: 0.9375rem;
+  cursor: pointer;
+
+  svg {
+    width: 20px;
+    height: 20px;
+  }
 }
 
 main {
   flex: 1;
   width: 100%;
-  max-width: 60rem;
-  margin: 0 auto;
-  padding: 1rem;
+  max-width: 72rem;
+  margin-inline: auto;
+  padding: clamp(1rem, 3vw, 2rem);
+  // La tab bar fija mide 64 px más el área segura: el contenido nunca queda debajo.
+  padding-bottom: calc(64px + 1.5rem + env(safe-area-inset-bottom));
+  overflow-wrap: anywhere;
 }
 
-.navegacion {
-  display: flex;
-  justify-content: space-around;
-  gap: 0.5rem;
-  padding: 0.5rem;
+.bottom-nav {
+  position: fixed;
+  z-index: 10;
+  inset-inline: 0;
+  bottom: 0;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  min-height: calc(64px + env(safe-area-inset-bottom));
+  padding: 0 max(0.5rem, env(safe-area-inset-right)) env(safe-area-inset-bottom) max(0.5rem, env(safe-area-inset-left));
   border-top: 1px solid var(--color-borde);
+  background: var(--color-superficie-nav);
 
   a {
-    flex: 1;
-    padding: 0.75rem 0.25rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.25rem;
+    min-width: 0;
+    min-height: 64px;
+    color: var(--color-texto-3);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    line-height: 1.2;
     text-align: center;
     text-decoration: none;
-    color: inherit;
-    border-radius: 0.5rem;
 
     &.activo {
+      color: var(--color-primario);
       font-weight: 600;
-      background: var(--color-acento-fondo);
     }
+
+    &:focus-visible {
+      outline: 3px solid var(--color-primario);
+      outline-offset: -3px;
+      border-radius: var(--radio-boton);
+    }
+  }
+}
+
+@media (min-width: 760px) {
+  .shell {
+    max-width: 90rem;
+    margin-inline: auto;
+  }
+
+  .bottom-nav {
+    position: static;
+    display: flex;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: auto;
+    padding: 0.5rem 1rem;
+
+    a {
+      flex: 0 1 10rem;
+      flex-direction: row;
+      min-height: var(--alto-tactil);
+      font-size: 0.9375rem;
+    }
+  }
+
+  main {
+    padding-bottom: 2rem;
+  }
+}
+
+@media (max-width: 390px) {
+  .cabecera {
+    gap: 0.5rem;
+    padding-inline: 1rem;
+  }
+
+  .boton-tema__texto {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :host,
+  .cabecera,
+  .bottom-nav,
+  .bottom-nav a,
+  .boton-tema {
+    transition: background-color 180ms ease-out, color 180ms ease-out, border-color 180ms ease-out;
   }
 }

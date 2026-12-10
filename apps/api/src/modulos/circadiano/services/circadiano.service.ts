@@ -37,25 +37,24 @@ export class CircadianoService {
     throw new NotFoundException(`Turno ${idTurno} no soportado en Prisma actual`);
   }
 
-  async generarPlanParaUsuario(dto: GenerarPlanDto): Promise<PlanDiarioDto> {
-    const { idUsuario, fecha, idTurno } = dto;
+  async generarPlanParaUsuario(idUsuario: string, dto: GenerarPlanDto): Promise<PlanDiarioDto> {
+    const { idTurno } = dto;
+    const fecha = new Date().toISOString().slice(0, 10); // YYYY-MM-DD today in Lima
 
-    const [ubicacion, cronotipo] = await Promise.all([
+    const [ubicacion, cronotipo, turno] = await Promise.all([
       this.obtenerUbicacionActiva(idUsuario),
       this.obtenerCronotipo(idUsuario),
+      this.obtenerTurno(idTurno),
     ]);
 
     if (!ubicacion) throw new NotFoundException(`Ubicación no encontrada para usuario ${idUsuario}`);
 
-    // Simulación de turno con hora estándar hasta integración real
-    const inicioTurno = new Date(`${fecha}T08:00:00-05:00`);
-    const finTurno = new Date(`${fecha}T16:00:00-05:00`);
-
     const solar = calcularEventosSolares(ubicacion.lat, ubicacion.lng, fecha);
     const cfg = await this.obtenerConfigMotor();
 
+    const esNocturno = turno.fin.getHours() >= 20 || turno.inicio.getHours() < 6;
     const resultado: ResultadoPlan = generarPlan(
-      { inicioTurno, finTurno },
+      { inicioTurno: turno.inicio, finTurno: turno.fin, esNocturno },
       cronotipo as any,
       solar,
       [],
@@ -74,9 +73,10 @@ export class CircadianoService {
         inicioSiesta: resultado.inicioSiesta ?? null,
         finSiesta: resultado.finSiesta ?? null,
         picos: resultado.picos as any,
-        horaCorteCalefina: resultado.horaCorteCalefina,
+        horaCorteCafeina: resultado.horaCorteCafeina,
         ventanaLuz: resultado.ventanaLuz as any,
         versionAlgoritmo: resultado.versionAlgoritmo,
+        categoria: resultado.categoriaCronotipo,
       },
       update: {
         inicioSueno: resultado.inicioSueno,
@@ -84,9 +84,10 @@ export class CircadianoService {
         inicioSiesta: resultado.inicioSiesta ?? null,
         finSiesta: resultado.finSiesta ?? null,
         picos: resultado.picos as any,
-        horaCorteCalefina: resultado.horaCorteCalefina,
+        horaCorteCafeina: resultado.horaCorteCafeina,
         ventanaLuz: resultado.ventanaLuz as any,
         versionAlgoritmo: resultado.versionAlgoritmo,
+        categoria: resultado.categoriaCronotipo,
       },
     });
 
@@ -114,20 +115,21 @@ export class CircadianoService {
   private aPlanDiarioDto(plan: any, recordatorios: any[], categoria: string): PlanDiarioDto {
     return {
       id: plan.id,
-      idUsuario: plan.idUsuario,
+      idTurno: plan.idTurno ?? null,
       fecha: plan.fecha.toISOString().slice(0, 10),
-      inicioSueno: plan.inicioSueno,
-      finSueno: plan.finSueno,
-      inicioSiesta: plan.inicioSiesta,
-      finSiesta: plan.finSiesta,
-      picos: plan.picos,
-      horaCorteCalefina: plan.horaCorteCalefina,
-      ventanaLuz: plan.ventanaLuz,
+      tipoTurno: plan.tipoTurno ?? 'diurno',
+      inicioSueno: plan.inicioSueno.toISOString(),
+      finSueno: plan.finSueno.toISOString(),
+      inicioSiesta: plan.inicioSiesta?.toISOString() ?? null,
+      finSiesta: plan.finSiesta?.toISOString() ?? null,
+      picos: plan.picos.map((v: any) => ({ inicio: v.inicio.toISOString(), fin: v.fin.toISOString() })),
+      horaCorteCafeina: plan.horaCorteCafeina?.toISOString() ?? null,
+      ventanaLuz: plan.ventanaLuz ? { inicio: plan.ventanaLuz.inicio.toISOString(), fin: plan.ventanaLuz.fin.toISOString() } : null,
+      protegerLuz: plan.protegerLuz ?? false,
       categoriaCronotipo: categoria as any,
       versionAlgoritmo: plan.versionAlgoritmo,
       recordatorios,
-      creadoEn: plan.creadoEn,
-      actualizadoEn: plan.actualizadoEn,
+      actualizadoEn: plan.actualizadoEn.toISOString(),
     };
   }
 }

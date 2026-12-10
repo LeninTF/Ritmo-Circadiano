@@ -8,7 +8,7 @@ export class CircadianoController {
 
   @Post('generar')
   async generarPlan(@Body() dto: GenerarPlanDto): Promise<PlanDiarioDto> {
-    return this.circadianoService.generarPlanParaUsuario(dto);
+    return this.circadianoService.generarPlanParaUsuario('user123', dto);
   }
 
   @Get('usuario/:idUsuario/fecha/:fecha')
