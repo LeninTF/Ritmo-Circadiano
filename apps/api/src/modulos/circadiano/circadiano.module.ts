@@ -6,6 +6,7 @@ import { PrismaModule } from '../../prisma/prisma.module';
 import { CircadianoController } from './circadiano.controller';
 import { CronotipoService } from './cronotipo.service';
 import { PlanesService } from './planes.service';
+import { CircadianoService } from './services/circadiano.service';
 import { TurnoAsignadoListener } from './turno-asignado.listener';
 import { UbicacionService } from './ubicacion.service';
 import { UsuarioEliminadoCircadianoListener } from './usuario-eliminado.listener';
@@ -19,11 +20,12 @@ import { OnTurnoAsignadoHandler } from './listeners/on-turno-asignado.handler';
     PlanesService,
     UbicacionService,
     CronotipoService,
+    CircadianoService,
     TurnoAsignadoListener,
     UsuarioEliminadoCircadianoListener,
     OnTurnoAsignadoHandler,
   ],
-  exports: [PlanesService],
+  exports: [PlanesService, CircadianoService],
 })
 export class CircadianoModule {}
 
