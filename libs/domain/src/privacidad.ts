@@ -50,7 +50,9 @@ export function construirEnlaceOperativoWa(telefono?: string | null): string {
 export function proyectarEstadoOperativoDespachador(
   fuente: RegistroOperativoFuente,
 ): EstadoOperativoTrabajadorDto {
-  const colorVisible = fuente.compartido === true && fuente.color ? fuente.color : null;
+  // PROPUESTO · D-06: el color es visible siempre para el despachador; `compartido` se fuerza a true
+  // (reversible: basta volver a exigir fuente.compartido === true). RN10 modificada, SC-11.
+  const colorVisible = fuente.color ?? null;
   return {
     idUsuario: fuente.idUsuario,
     codigo: fuente.codigo,

@@ -37,7 +37,7 @@ export class DespachoController {
   }
 
   @Post('reasignaciones')
-  @Auditable('proponer_reasignacion')
+  @Auditable('reasignacion_propuesta')
   @ApiOperation({
     summary: 'Proponer reasignacion operativa hacia un trabajador de reten (RN12 / SC-07, auditado en audit_log)',
   })

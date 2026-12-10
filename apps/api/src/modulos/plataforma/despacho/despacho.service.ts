@@ -101,7 +101,7 @@ export class DespachoService {
 
     const idPropuesta = randomUUID();
     const creadaEn = new Date().toISOString();
-    const motivo = dto.motivo.trim();
+    const motivo = dto.motivo;
 
     const evento: ReasignacionPropuestaEvento = {
       idPropuesta,

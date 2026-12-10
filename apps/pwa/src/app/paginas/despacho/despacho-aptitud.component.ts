@@ -2,10 +2,11 @@ import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/cor
 import { HttpErrorResponse } from '@angular/common/http';
 import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
-import type {
-  EstadoOperativoTrabajadorDto,
-  GuardiaRetenDto,
-  ProponerReasignacionDto,
+import {
+  MOTIVO_REASIGNACION_GENERICO,
+  type EstadoOperativoTrabajadorDto,
+  type GuardiaRetenDto,
+  type ProponerReasignacionDto,
 } from '@circadiano/contracts';
 import { SemaforoAptitudComponent } from '../../compartido/semaforo-aptitud/semaforo-aptitud.component';
 import { TarjetaComponent } from '../../compartido/tarjeta/tarjeta.component';
@@ -131,10 +132,7 @@ const MENSAJE_POR_ESTADO: Record<number, string> = {
               Turno (UUID)
               <input type="text" id="idTurno" formControlName="idTurno" />
             </label>
-            <label for="motivo">
-              Motivo operativo (RN12)
-              <input type="text" id="motivo" formControlName="motivo" />
-            </label>
+            <p id="motivo">Motivo registrado: no disponible (genérico, sin datos de salud).</p>
             <div class="acciones">
               <button class="boton" type="submit" [disabled]="enviandoReasignacion() || formReasignacion.invalid">
                 Enviar propuesta
@@ -163,7 +161,6 @@ export class DespachoAptitudComponent {
   protected readonly formReasignacion = this.fb.group({
     idTrabajadorReten: ['', [Validators.required]],
     idTurno: ['', [Validators.required]],
-    motivo: ['Cobertura operativa por semáforo rojo (RN12)', [Validators.required, Validators.maxLength(250)]],
   });
 
   protected readonly trabajadores = signal<readonly EstadoOperativoTrabajadorDto[]>([]);
@@ -214,7 +211,6 @@ export class DespachoAptitudComponent {
     this.formReasignacion.reset({
       idTrabajadorReten: primerReten?.idUsuario ?? '',
       idTurno: trabajador.idTurno ?? '',
-      motivo: 'Cobertura operativa por semáforo rojo (RN12)',
     });
   }
 
@@ -228,12 +224,12 @@ export class DespachoAptitudComponent {
       this.formReasignacion.markAllAsTouched();
       return;
     }
-    const { idTrabajadorReten, idTurno, motivo } = this.formReasignacion.getRawValue();
+    const { idTrabajadorReten, idTurno } = this.formReasignacion.getRawValue();
     const dto: ProponerReasignacionDto = {
       idTrabajadorOriginal: seleccionado.idUsuario,
       idTrabajadorReten,
       idTurno,
-      motivo: motivo.trim(),
+      motivo: MOTIVO_REASIGNACION_GENERICO, // PROPUESTO · D-07
     };
 
     this.enviandoReasignacion.set(true);
