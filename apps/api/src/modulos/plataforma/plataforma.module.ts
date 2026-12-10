@@ -20,9 +20,10 @@ import { ConsentimientoService } from './consentimiento/consentimiento.service';
 import { CuentaController } from './usuarios/cuenta.controller';
 import { UsuariosAdminController } from './usuarios/usuarios-admin.controller';
 import { UsuariosService } from './usuarios/usuarios.service';
+import { UnidadesModule } from '../unidades/unidades.module';
 
 @Module({
-  imports: [AuthModule],
+  imports: [AuthModule, UnidadesModule],
   controllers: [
     AreasController,
     CuentaController,
@@ -51,8 +52,12 @@ import { UsuariosService } from './usuarios/usuarios.service';
     ParametrosService,
     UsuariosService,
     DespachoService,
+    UnidadesModule,
     ConsentimientoService,
     ConsentimientoVigenteGuard,
   ],
+
 })
 export class PlataformaModule {}
+
+

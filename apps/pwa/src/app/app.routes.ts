@@ -54,14 +54,6 @@ export const appRoutes: Route[] = [
       ),
   },
   {
-    path: 'admin/rutas',
-    canActivate: [rolGuard('administrador')],
-    loadComponent: () =>
-      import('./paginas/admin-rutas/admin-rutas.component').then(
-        (m) => m.AdminRutasComponent,
-      ),
-  },
-  {
     path: 'admin/unidades',
     canActivate: [rolGuard('administrador')],
     loadComponent: () =>
