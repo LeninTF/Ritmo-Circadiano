@@ -11,7 +11,6 @@ import {
   TIPO_RECORDATORIO_APTITUD,
   type PlanGeneradoEvento,
 } from '@circadiano/contracts';
-import { Inject } from '@nestjs/common';
 import { COBERTURA_SALIDAS_PORT, type CoberturaSalidasPort } from './cobertura-salidas.port';
 
 const CLAVE_PARAMETRO_ALERTA_SALIDA = 'alerta_salida_incompleta_horas';
