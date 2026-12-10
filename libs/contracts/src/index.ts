@@ -1,10 +1,13 @@
 export * from './auth';
+export * from './ausencia';
 export * from './cronotipo';
+export * from './despacho.dto';
 export * from './error-api.dto';
 export * from './exportacion';
 export * from './paginacion';
 export * from './parametro-sistema.dto';
 export * from './plan';
+export * from './reasignacion-propuesta.evento';
 export * from './respuesta-agregada';
 export * from './rol';
 export * from './aptitud';
@@ -20,4 +23,7 @@ export * from './notificacion.dto';
 export * from './operaciones.dto';
 export * from './historial.dto';
 export * from './unidad';
+export * from './constancia.dto';
+export * from './consentimiento';
+export * from './acciones-auditoria';
 

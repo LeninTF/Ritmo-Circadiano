@@ -123,7 +123,7 @@ describe('RegistroComponent', () => {
 describe('IngresarComponent', () => {
   const tokens = {
     accessToken: crearJwtPrueba({ sub: 'u', rol: 'trabajador', codigoParticipante: 'P01' }),
-    refreshToken: crearJwtPrueba({ sub: 'u' }),
+    refrescoExpiraEnSegundos: 3600,
     expiraEnSegundos: 60,
   };
 

@@ -98,6 +98,8 @@ describe('PushService', () => {
 
   it.each([
     ['corte_cafeina', '/cafeina'],
+    ['alerta_salida_incompleta', '/turnos'],
+    ['recordatorio_aptitud', '/aptitud'],
     ['dormir', '/plan'],
     [undefined, '/plan'],
   ])('al tocar un recordatorio %s marca abierta y abre %s', async (tipo, ruta) => {

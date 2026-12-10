@@ -64,25 +64,25 @@ export const appRoutes: Route[] = [
 
   {
     path: 'plan',
-    canActivate: [autenticadoGuard],
+    canActivate: [rolGuard('trabajador')],
     loadComponent: () =>
       import('./paginas/plan/plan.component').then((m) => m.PlanComponent),
   },
   {
     path: 'plan/:idTurno',
-    canActivate: [autenticadoGuard],
+    canActivate: [rolGuard('trabajador')],
     loadComponent: () =>
       import('./paginas/plan/plan.component').then((m) => m.PlanComponent),
   },
   {
     path: 'cronotipo',
-    canActivate: [autenticadoGuard],
+    canActivate: [rolGuard('trabajador')],
     loadComponent: () =>
       import('./paginas/circadiano/rmeq.component').then((m) => m.RmeqComponent),
   },
   {
     path: 'cafeina',
-    canActivate: [autenticadoGuard],
+    canActivate: [rolGuard('trabajador')],
     loadComponent: () =>
       import('./paginas/cafeina/mi-consumo.component').then(
         (m) => m.MiConsumoComponent,
@@ -90,7 +90,7 @@ export const appRoutes: Route[] = [
   },
   {
     path: 'cafeina/nuevo',
-    canActivate: [autenticadoGuard],
+    canActivate: [rolGuard('trabajador')],
     loadComponent: () =>
       import('./paginas/cafeina/cafeina.component').then(
         (m) => m.CafeinaComponent,
@@ -98,7 +98,7 @@ export const appRoutes: Route[] = [
   },
   {
     path: 'aptitud',
-    canActivate: [autenticadoGuard],
+    canActivate: [rolGuard('trabajador')],
     loadComponent: () =>
       import('./paginas/aptitud/aptitud.component').then(
         (m) => m.AptitudComponent,
@@ -119,7 +119,7 @@ export const appRoutes: Route[] = [
   },
   {
     path: 'diario',
-    canActivate: [autenticadoGuard],
+    canActivate: [rolGuard('trabajador')],
     loadComponent: () =>
       import('./paginas/diario/diario.component').then(
         (m) => m.DiarioComponent,

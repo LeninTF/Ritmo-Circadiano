@@ -130,6 +130,8 @@ async function crearSiNoExiste(
       // RN11: sin consentimiento el trabajador no podria registrar datos.
       consentimiento: true,
       fechaConsentimiento: new Date(),
+      // T09: el guard exige una fila vigente en consentimiento_usuario.
+      consentimientos: { create: { version: '1.0', medio: 'app' } },
     },
   });
 }
