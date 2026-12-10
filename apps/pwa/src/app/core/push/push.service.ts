@@ -10,7 +10,12 @@ import { environment } from '../../../environments/environment';
 export type ResultadoSuscripcion = 'suscrito' | 'ios-sin-instalar' | 'no-disponible' | 'error';
 
 /** Pantalla que abre cada tipo de recordatorio; el resto va al plan. */
-const RUTA_POR_TIPO: Record<string, string> = { corte_cafeina: '/cafeina' };
+const RUTA_POR_TIPO: Record<string, string> = {
+  corte_cafeina: '/cafeina',
+  alerta_salida_incompleta: '/turnos',
+  recordatorio_aptitud: '/aptitud',
+  aviso_relevo: '/turnos',
+};
 
 @Injectable({ providedIn: 'root' })
 export class PushService {

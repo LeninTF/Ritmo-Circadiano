@@ -1,3 +1,4 @@
+import { PlataformaModule } from '../plataforma/plataforma.module';
 import { Module } from '@nestjs/common';
 import { NotificacionesModule } from '../notificaciones/notificaciones.module';
 import { DiarioController } from './diario.controller';
@@ -8,7 +9,7 @@ import { TurnoAsignadoNotificacionListener } from './turno-asignado-notificacion
 import { UsuarioEliminadoTrabajadorListener } from './usuario-eliminado.listener';
 
 @Module({
-  imports: [NotificacionesModule],
+  imports: [NotificacionesModule, PlataformaModule],
   controllers: [DiarioController],
   providers: [
     DiarioService,

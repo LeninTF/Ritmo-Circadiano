@@ -9,6 +9,7 @@ const NOMBRE_ROL: Record<Rol, string> = {
   trabajador: 'Trabajador',
   jefe_operaciones: 'Jefe de operaciones',
   despachador: 'Despachador',
+  rrhh: 'Recursos humanos',
   administrador: 'Administrador',
 };
 

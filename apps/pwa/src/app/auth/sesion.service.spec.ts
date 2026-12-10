@@ -2,11 +2,11 @@ import { TestBed } from '@angular/core/testing';
 import { decodificarJwt, SesionService } from './sesion.service';
 import { crearJwtPrueba } from './token-prueba';
 
-describe('SesionService', () => {
-  const tokens = () => ({
+describe('SesionService (DV06)', () => {
+  const respuesta = () => ({
     accessToken: crearJwtPrueba({ sub: 'u-1', rol: 'trabajador', codigoParticipante: 'P01' }),
-    refreshToken: crearJwtPrueba({ sub: 'u-1', tipo: 'refresco' }),
     expiraEnSegundos: 3600,
+    refrescoExpiraEnSegundos: 86400,
   });
 
   beforeEach(() => {
@@ -14,41 +14,50 @@ describe('SesionService', () => {
     TestBed.resetTestingModule();
   });
 
-  it('sin tokens no hay sesion', () => {
+  it('sin marcador no hay sesion', () => {
     const sesion = TestBed.inject(SesionService);
     expect(sesion.estaAutenticada()).toBe(false);
     expect(sesion.rol()).toBeNull();
   });
 
-  it('iniciar expone rol y codigo, y recupera la sesion tras recargar', () => {
-    TestBed.inject(SesionService).iniciar(tokens());
+  it('iniciar expone rol y codigo; el token de acceso solo vive en memoria', () => {
+    const datos = respuesta();
+    TestBed.inject(SesionService).iniciar(datos);
+    const almacenado = JSON.stringify({ ...localStorage });
+    expect(almacenado).not.toContain(datos.accessToken);
+    expect(almacenado).not.toMatch(/accessToken|refreshToken/);
+  });
+
+  it('tras recargar (offline) la sesion sigue, sin token de acceso hasta renovar', () => {
+    TestBed.inject(SesionService).iniciar(respuesta());
     TestBed.resetTestingModule();
     const recargada = TestBed.inject(SesionService);
     expect(recargada.estaAutenticada()).toBe(true);
     expect(recargada.rol()).toBe('trabajador');
     expect(recargada.codigoParticipante()).toBe('P01');
+    expect(recargada.accessToken()).toBeNull();
+    expect(recargada.necesitaRenovar()).toBe(true);
   });
 
-  it('con el refresco vencido ya no hay sesion', () => {
+  it('con la cookie de refresco vencida ya no hay sesion', () => {
     const sesion = TestBed.inject(SesionService);
-    sesion.iniciar({ ...tokens(), refreshToken: crearJwtPrueba({ sub: 'u-1' }, -10) });
+    sesion.iniciar(respuesta(), Date.now() - 86_401_000);
     expect(sesion.estaAutenticada()).toBe(false);
   });
 
-  it('cerrar borra los tokens del almacenamiento', () => {
+  it('cerrar borra el marcador y el acceso', () => {
     const sesion = TestBed.inject(SesionService);
-    sesion.iniciar(tokens());
+    sesion.iniciar(respuesta());
     sesion.cerrar();
     expect(sesion.accessToken()).toBeNull();
     expect(localStorage.length).toBe(0);
   });
 
-  it('recupera la sesion guardada con la clave anterior al cambio de nombre', () => {
-    const { accessToken, refreshToken } = tokens();
-    localStorage.setItem('gestor-circadiano-sesion', JSON.stringify({ accessToken, refreshToken }));
-    expect(TestBed.inject(SesionService).estaAutenticada()).toBe(true);
-    expect(localStorage.getItem('gestor-circadiano-sesion')).toBeNull();
-    expect(localStorage.getItem('circaruta-sesion')).not.toBeNull();
+  it('purga los tokens que guardaban las versiones anteriores', () => {
+    localStorage.setItem('gestor-circadiano-sesion', '{"accessToken":"a","refreshToken":"r"}');
+    localStorage.setItem('circaruta-sesion', '{"accessToken":"a","refreshToken":"r"}');
+    expect(TestBed.inject(SesionService).estaAutenticada()).toBe(false);
+    expect(localStorage.length).toBe(0);
   });
 
   it('un almacenamiento corrupto se ignora', () => {

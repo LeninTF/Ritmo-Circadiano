@@ -1,5 +1,18 @@
-import { IsNotEmpty, IsOptional, IsString} from 'class-validator';
+import { IsNotEmpty, IsOptional, IsString } from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+
+export const TIPO_RECORDATORIO_APTITUD = 'recordatorio_aptitud' as const;
+export const TIPOS_NOTIFICACION = [
+  'luz',
+  'corte_cafeina',
+  'relajacion',
+  'dormir',
+  'turno',
+  TIPO_RECORDATORIO_APTITUD,
+  'alerta_salida_incompleta',
+  'aviso_relevo',
+] as const;
+export type TipoNotificacion = (typeof TIPOS_NOTIFICACION)[number];
 
 /** Cuerpo de POST /push/suscripciones. El dueño sale del token (RNF04). */
 export class CrearSuscripcionPushDto {
@@ -30,10 +43,24 @@ export class EncolarNotificacionDto {
   @IsString()
   id_plan?: string;
 
-  @ApiProperty({ description: 'Tipo de notificación (luz, corte_cafeina, relajacion, dormir)' })
+  @ApiProperty({ description: 'Tipo operativo de notificación', enum: TIPOS_NOTIFICACION })
   @IsString()
   @IsNotEmpty()
-  tipo!: string;
+  tipo!: TipoNotificacion | string;
+
+  @ApiPropertyOptional({ description: 'Referencia de entidad asociada, como una salida' })
+  @IsOptional()
+  @IsString()
+  referencia_entidad?: string;
+
+  @ApiPropertyOptional({ description: 'Clave única para evitar notificaciones duplicadas' })
+  @IsOptional()
+  @IsString()
+  clave_idempotencia?: string;
+  @ApiPropertyOptional({ description: 'ID opcional del turno/salida asociado' })
+  @IsOptional()
+  @IsString()
+  id_turno?: string;
 
   @ApiProperty({ description: 'Fecha y hora programada en formato ISO string' })
   @IsString()
@@ -50,6 +77,9 @@ export class NotificacionRespuestaDto {
 
   @ApiPropertyOptional({ description: 'ID del plan' })
   id_plan?: string | null;
+
+  @ApiPropertyOptional({ description: 'ID del turno/salida asociado' })
+  id_turno?: string | null;
 
   @ApiProperty({ description: 'Tipo de notificación' })
   tipo!: string;

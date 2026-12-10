@@ -15,7 +15,7 @@ describe('authInterceptor', () => {
   const api = environment.apiUrl;
   const nuevo = (etiqueta: string) => ({
     accessToken: crearJwtPrueba({ sub: etiqueta, rol: 'trabajador' }),
-    refreshToken: crearJwtPrueba({ sub: etiqueta, tipo: 'refresco' }),
+    refrescoExpiraEnSegundos: 3600,
     expiraEnSegundos: 3600,
   });
 
@@ -94,5 +94,29 @@ describe('authInterceptor', () => {
     backend.expectOne(`${api}/auth/refresh`).error(new ProgressEvent('error'), { status: 0 });
     expect(sesion.estaAutenticada()).toBe(true);
     expect(router.navigate).not.toHaveBeenCalled();
+  });
+
+  it('tras recargar sin token en memoria, el 401 dispara la renovacion por cookie (sin cuerpo)', () => {
+    sesion.cerrar();
+    sesion.iniciar(nuevo('a'));
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      providers: [
+        provideHttpClient(withInterceptors([authInterceptor])),
+        provideHttpClientTesting(),
+        { provide: Router, useValue: router },
+      ],
+    });
+    const recargada = TestBed.inject(SesionService);
+    expect(recargada.accessToken()).toBeNull();
+    TestBed.inject(HttpClient).get('/uno').subscribe();
+    const ctrl = TestBed.inject(HttpTestingController);
+    ctrl.expectOne('/uno').flush({}, { status: 401, statusText: 'No autorizado' });
+    const refresco = ctrl.expectOne(`${api}/auth/refresh`);
+    expect(refresco.request.withCredentials).toBe(true);
+    expect(refresco.request.body).toBeNull();
+    refresco.flush(nuevo('b'));
+    ctrl.expectOne('/uno').flush({});
+    expect(recargada.accessToken()).not.toBeNull();
   });
 });

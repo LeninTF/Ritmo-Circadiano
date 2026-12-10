@@ -1,4 +1,4 @@
-import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import type { Paginado, UnidadDto, CrearUnidadDto, EstadoUnidad } from '@circadiano/contracts';
@@ -61,7 +61,7 @@ export class AdminUnidadesComponent implements OnInit {
   protected editandoId = signal<string | null>(null);
   protected formCodigo = '';
   protected formPlaca = '';
-  protected formCapacidad: number = 40;
+  protected formCapacidad = 40;
   protected formEstado: EstadoUnidad = 'operativa';
 
   ngOnInit(): void { this.cargarUnidades(); }

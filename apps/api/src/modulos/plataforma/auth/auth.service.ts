@@ -12,7 +12,7 @@ import { segundosDeExpira } from '../../../config/entorno';
 import { PrismaService } from '../../../prisma/prisma.service';
 
 /** El token de refresco dura lo mismo que el maximo permitido para un JWT (24 h). */
-const EXPIRA_REFRESCO_SEGUNDOS = 24 * 60 * 60;
+export const EXPIRA_REFRESCO_SEGUNDOS = 24 * 60 * 60;
 
 interface RefrescoPayload {
   sub: string;
