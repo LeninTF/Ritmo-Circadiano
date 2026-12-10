@@ -7,11 +7,13 @@ import { PlataformaModule } from '../plataforma/plataforma.module';
 import { RutasModule } from './rutas/rutas.module';
 import { SalidasModule } from './salidas/salidas.module';
 
+import { RetenModule } from './reten/reten.module';
+
 @Module({
-  imports: [PrismaModule, PlataformaModule, RutasModule, SalidasModule],
+  imports: [PrismaModule, PlataformaModule, RutasModule, SalidasModule, RetenModule],
   controllers: [OperacionesController],
   providers: [OperacionesService, UsuarioEliminadoOperacionesListener],
-  exports: [OperacionesService, RutasModule, SalidasModule],
+  exports: [OperacionesService, RutasModule, SalidasModule, RetenModule],
 })
 export class OperacionesModule {}
 

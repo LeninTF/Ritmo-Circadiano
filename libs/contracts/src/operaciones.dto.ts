@@ -159,4 +159,24 @@ export interface AvisoRelevoEvento {
   esNocturno: boolean;
 }
 
+export interface RetenDto {
+  id: string;
+  fecha: string;
+  idUsuario: string;
+  prioridad: number;
+  usuario?: {
+    id: string;
+    codigoParticipante: string;
+    cargo?: string | null;
+  };
+  creadoEn?: string;
+  actualizadoEn?: string;
+}
+
+export interface CrearRetenDto {
+  fecha: string;
+  idUsuario: string;
+  prioridad?: number;
+}
+
 
