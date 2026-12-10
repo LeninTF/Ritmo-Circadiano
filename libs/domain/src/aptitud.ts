@@ -13,7 +13,15 @@ import {
 export const SOMNOLENCIA_MIN = 1;
 export const SOMNOLENCIA_MAX = 5;
 
+/** Umbrales RN09 inyectables. Sin valor => constante por defecto. */
+export interface UmbralesAptitud {
+  verdeMinH?: number;
+  ambarMinH?: number;
+  rojoSomnolenciaMin?: number;
+}
+
 export interface EntradaAptitudPresalida {
+  umbrales?: UmbralesAptitud;
   horasSueno24h: number;
   somnolencia: number;
 }
@@ -79,8 +87,8 @@ export function calcularAptitudPresalida(
     );
   }
 
-  const suenoInsuficiente = entrada.horasSueno24h < SEMAFORO_AMBAR_MIN_H;
-  const somnolenciaElevada = entrada.somnolencia >= SEMAFORO_ROJO_SOMNOLENCIA_MIN;
+  const suenoInsuficiente = entrada.horasSueno24h < (entrada.umbrales?.ambarMinH ?? SEMAFORO_AMBAR_MIN_H);
+  const somnolenciaElevada = entrada.somnolencia >= (entrada.umbrales?.rojoSomnolenciaMin ?? SEMAFORO_ROJO_SOMNOLENCIA_MIN);
 
   if (suenoInsuficiente || somnolenciaElevada) {
     const motivos: MotivoAptitud[] = [];
@@ -94,7 +102,7 @@ export function calcularAptitudPresalida(
     };
   }
 
-  if (entrada.horasSueno24h < SEMAFORO_VERDE_MIN_H) {
+  if (entrada.horasSueno24h < (entrada.umbrales?.verdeMinH ?? SEMAFORO_VERDE_MIN_H)) {
     return {
       color: 'ambar',
       motivos: ['sueno_intermedio'],
