@@ -100,6 +100,7 @@ describe('PushService', () => {
     ['corte_cafeina', '/cafeina'],
     ['alerta_salida_incompleta', '/turnos'],
     ['recordatorio_aptitud', '/aptitud'],
+    ['aviso_relevo', '/turnos'],
     ['dormir', '/plan'],
     [undefined, '/plan'],
   ])('al tocar un recordatorio %s marca abierta y abre %s', async (tipo, ruta) => {

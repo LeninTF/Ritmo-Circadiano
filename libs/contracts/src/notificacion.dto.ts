@@ -10,6 +10,7 @@ export const TIPOS_NOTIFICACION = [
   'turno',
   TIPO_RECORDATORIO_APTITUD,
   'alerta_salida_incompleta',
+  'aviso_relevo',
 ] as const;
 export type TipoNotificacion = (typeof TIPOS_NOTIFICACION)[number];
 
