@@ -1,4 +1,4 @@
-import { Controller, Get, Put, Body, Param, Query } from '@nestjs/common';
+import { Controller, Get, Put, Body, Param, Query, UseGuards } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth, ApiQuery } from '@nestjs/swagger';
 import { DiarioService } from './diario.service';
 import {
@@ -7,6 +7,7 @@ import {
   type UsuarioJwtPayload,
 } from '@circadiano/contracts';
 import { Roles, UsuarioActual } from '../plataforma/auth';
+import { ConsentimientoVigenteGuard } from '../plataforma/consentimiento';
 
 // El JwtAuthGuard global exige token; el dueno siempre es el `sub` del token (RNF04).
 @ApiTags('Diario de Sueño')
@@ -19,6 +20,7 @@ export class DiarioController {
   constructor(private readonly diarioService: DiarioService) {}
 
   @Put(':fecha')
+  @UseGuards(ConsentimientoVigenteGuard) // RN11: sin consentimiento vigente no se escribe
   @ApiOperation({ summary: 'Upsert de registro diario de sueño para una fecha' })
   @ApiResponse({ status: 200, description: 'Diario creado o actualizado correctamente.' })
   @ApiResponse({ status: 400, description: 'Datos inválidos o fecha incorrecta.' })

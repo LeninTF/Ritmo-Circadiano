@@ -12,8 +12,6 @@ import {
   RMEQ_PUNTAJE_MIN,
 } from './constantes';
 
-export type { RespuestasRmeq };
-
 // ─── Suma de respuestas ──────────────────────────────────────────────────────
 
 /**

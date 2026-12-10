@@ -1,5 +1,5 @@
 import { inject } from '@angular/core';
-import { CanActivateFn, Router } from '@angular/router';
+import { CanActivateFn, CanMatchFn, Router } from '@angular/router';
 import type { Rol } from '@circadiano/contracts';
 import { SesionService } from './sesion.service';
 
@@ -29,4 +29,15 @@ export const rolGuard =
     return rol !== null && permitidos.includes(rol)
       ? true
       : router.createUrlTree(['/plataforma']);
+  };
+
+/**
+ * Version canMatch de rolGuard: la ruta lazy ni siquiera se resuelve para otro rol.
+ * Ayuda de interfaz; la API responde 403 igual.
+ */
+export const rolMatchGuard =
+  (...permitidos: Rol[]): CanMatchFn =>
+  () => {
+    const rol = inject(SesionService).rol();
+    return rol !== null && permitidos.includes(rol);
   };

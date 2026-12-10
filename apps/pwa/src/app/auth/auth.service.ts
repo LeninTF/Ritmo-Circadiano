@@ -3,9 +3,9 @@ import { Injectable, Injector, inject } from '@angular/core';
 import { Observable, tap } from 'rxjs';
 import type {
   AreaDto,
-  AuthTokens,
   LoginDto,
   RegistroDto,
+  SesionAcceso,
   UsuarioDto,
 } from '@circadiano/contracts';
 import { environment } from '../../environments/environment';
@@ -30,16 +30,17 @@ export class AuthService {
     return this.http.post<UsuarioDto>(`${this.base}/auth/registro`, dto);
   }
 
-  iniciarSesion(dto: LoginDto): Observable<AuthTokens> {
+  iniciarSesion(dto: LoginDto): Observable<SesionAcceso> {
     return this.http
-      .post<AuthTokens>(`${this.base}/auth/login`, dto)
-      .pipe(tap((tokens) => this.sesion.iniciar(tokens)));
+      .post<SesionAcceso>(`${this.base}/auth/login`, dto, { withCredentials: true })
+      .pipe(tap((sesion) => this.sesion.iniciar(sesion)));
   }
 
-  refrescar(refreshToken: string): Observable<AuthTokens> {
+  /** DV06: el refresco viaja solo en la cookie HttpOnly; JavaScript nunca lo ve. */
+  refrescar(): Observable<SesionAcceso> {
     return this.http
-      .post<AuthTokens>(`${this.base}/auth/refresh`, { refreshToken })
-      .pipe(tap((tokens) => this.sesion.iniciar(tokens)));
+      .post<SesionAcceso>(`${this.base}/auth/refresh`, null, { withCredentials: true })
+      .pipe(tap((sesion) => this.sesion.iniciar(sesion)));
   }
 
   perfil(): Observable<UsuarioDto> {
@@ -56,7 +57,10 @@ export class AuthService {
       const db = this.dexie.getDatabase();
       await db.transaction('rw', db.tables, () => Promise.all(db.tables.map((t) => t.clear())));
     } finally {
-      // Aunque falle la limpieza, la sesión se cierra igual.
+      // Aunque falle la limpieza (o no haya red para borrar la cookie), la sesión local se cierra igual.
+      this.http
+        .post(`${this.base}/auth/logout`, null, { withCredentials: true })
+        .subscribe({ error: () => undefined });
       this.sesion.cerrar();
     }
   }
