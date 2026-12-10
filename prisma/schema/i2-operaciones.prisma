@@ -61,3 +61,27 @@ model ExcesoJornadaAuditoria {
 
   @@map("exceso_jornada_auditoria")
 }
+
+
+/// Estado operacional de la unidad de transporte.
+enum EstadoUnidad {
+  operativa
+  mantenimiento
+  fuera_de_servicio
+
+  @@map("estado_unidad")
+}
+
+/// Unidad de transporte (bus / vehículo) de la flota.
+model Unidad {
+  id            String       @id @default(uuid()) @db.Uuid
+  codigo        String       @unique @db.VarChar(50)
+  placa         String       @unique @db.VarChar(20)
+  capacidad     Int
+  estado        EstadoUnidad @default(operativa)
+  creadoEn      DateTime     @default(now()) @map("creado_en") @db.Timestamptz()
+  actualizadoEn DateTime     @updatedAt @map("actualizado_en") @db.Timestamptz()
+
+  @@map("unidad")
+}
+

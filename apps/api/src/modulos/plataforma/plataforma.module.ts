@@ -11,9 +11,10 @@ import { ParametrosService } from './parametros/parametros.service';
 import { CuentaController } from './usuarios/cuenta.controller';
 import { UsuariosAdminController } from './usuarios/usuarios-admin.controller';
 import { UsuariosService } from './usuarios/usuarios.service';
+import { UnidadesModule } from '../unidades/unidades.module';
 
 @Module({
-  imports: [AuthModule],
+  imports: [AuthModule, UnidadesModule],
   controllers: [
     AreasController,
     CuentaController,
@@ -28,6 +29,8 @@ import { UsuariosService } from './usuarios/usuarios.service';
     ExportacionService,
     { provide: APP_INTERCEPTOR, useClass: AuditInterceptor },
   ],
-  exports: [AuthModule, ParametrosService, UsuariosService],
+  exports: [AuthModule, ParametrosService, UsuariosService, UnidadesModule],
 })
 export class PlataformaModule {}
+
+
