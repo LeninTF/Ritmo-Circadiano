@@ -15,7 +15,7 @@ describe('PlataformaComponent: exportacion RF16', () => {
     });
     TestBed.inject(SesionService).iniciar({
       accessToken: crearJwtPrueba({ sub: 'u1', rol, codigoParticipante: 'A01' }),
-      refreshToken: crearJwtPrueba({ sub: 'u1', tipo: 'refresco' }),
+      refrescoExpiraEnSegundos: 3600,
       expiraEnSegundos: 60,
     });
     const fixture = TestBed.createComponent(PlataformaComponent);
