@@ -22,3 +22,4 @@ export * from './notificacion.dto';
 export * from './operaciones.dto';
 export * from './historial.dto';
 export * from './constancia.dto';
+export * from './acciones-auditoria';

@@ -1,0 +1,36 @@
+diff --git a/CLAUDE.md b/CLAUDE.md
+index 4596b95..8f068e9 100644
+--- a/CLAUDE.md
++++ b/CLAUDE.md
+@@ -82,7 +82,9 @@ Dominio por dueño: `jornada.ts` (I2), `solar.ts`, `circadiano.ts`, `rmeq.ts` (I
+ | `NotificacionService.encolar()` | I4 → I5 |
+ | `assertKAnonymity(n, k = 5)` | I1 → I2 |
+ 
+-Roles: `trabajador`, `jefe_operaciones`, `despachador`, `administrador`.
++Roles: `trabajador`, `jefe_operaciones`, `despachador`, `administrador`, `rrhh` (PROPUESTO · SC-11, T08b; solo `GET /rrhh/constancia`, conteos por `codigo_participante`).
++
++Tablas nuevas por dueño (PROPUESTO · SC-11, `docs/fase-h/sc-11/05-delta-erd.md`): I1 `consentimiento_usuario`, `ausencia`; I2 `unidad`, `salida`, `asignacion_salida`, `averia`, `reten`, `reasignacion`; I5 `aptitud_presalida.capturado_en/recibido_en`.
+ 
+ ## 5. Reglas de negocio (implementar exactamente así)
+ 
+@@ -99,6 +101,12 @@ Roles: `trabajador`, `jefe_operaciones`, `despachador`, `administrador`.
+ | RN09 | Semáforo de aptitud con sueño de las últimas 24 h: verde ≥ 7 h; ámbar 5–7 h; rojo < 5 h o somnolencia ≥ 4/5 (umbral pendiente de validación). |
+ | RN10 | La empresa solo ve agregados de ≥ 5 trabajadores (`HAVING COUNT(DISTINCT id_usuario) >= 5`, si no → `{ suficiente: false }`). El despachador solo ve el color del semáforo y solo si `compartido = true`. |
+ | RN11 | Participación voluntaria; los datos no se usan con fines disciplinarios. Sin consentimiento no hay registro (400). |
++| RN12 | Declarar ROJO no es falta ni sanción; dispara retén o reasignación (PROPUESTO · SC-11). |
++| RN13 | Bono por constancia, tope S/ 150/mes; días/días; personal sin salidas según (PROPUESTO · D-11). |
++| RN14 | RNAT: 5 h diurna / 4 h nocturna continuas, jornada 10 h en 24 h (PROPUESTO · D-01), aviso de relevo 15 min; parámetros en `parametro_sistema`. |
++| RN15 | Velocímetro condicional, `velocimetro_habilitado=false`; sin persistir velocidad ni coordenadas (PROPUESTO · D-13). |
++| RN09 v1.2 | Prioridad ROJO → ÁMBAR → VERDE, intervalos `[5,7)`, RNAT excedido → ROJO; escala ad hoc 1–5 (PROPUESTO · D-08). |
++| RN10 v1.2 | El despachador ve el color siempre; `compartido` deja de usarse (PROPUESTO · D-06); el jefe solo ve motivo `no_disponible` (PROPUESTO · D-07). |
+ 
+ Heurística del plan (RF07, `circadiano.ts`): diurno → `despertar = inicio − 90 min`, `inicio_sueno = despertar − 7,5 h`, ajuste ±30 min por cronotipo. Nocturno → `inicio_sueno = fin + 60 min`. Picos: `despertar + 2–4 h` y uno de tarde. Todo cambio de parámetros incrementa `version_algoritmo`.
+ 
+@@ -127,6 +135,7 @@ Base: E-R de la Figura 9 del informe. Únicas extensiones aprobadas:
+ - ERD04 tabla `aptitud_presalida(id, id_usuario, id_turno, fecha_hora, horas_sueno_24h, somnolencia, color, compartido)`
+ - ERD05 `turno_laboral.estado_confirmacion`, `hora_inicio_real`, `hora_fin_real`
+ - ERD06 `client_id UUID UNIQUE` en `ingesta_cafeina` y `registro_sueno`
++- ERD07+ (PROPUESTO · SC-11): ERD07 `audit_log` solo inserción · ERD08 `consentimiento_usuario` · ERD09 `unidad`, `ruta`, `salida`, `asignacion_salida` (con `id_turno`), `averia` (ruta + tramo, sin lat/lng) · ERD10 `reten`, `reasignacion` · ERD11 `ausencia`, `aptitud_presalida.capturado_en/recibido_en`.
+ 
+ Otra tabla/columna ⇒ proponer en la PR y avisar para actualizar el informe y el Backlog (tipo "Brecha ERD").
+ 

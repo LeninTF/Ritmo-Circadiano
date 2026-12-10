@@ -1,6 +1,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  effect,
   OnInit,
   inject,
   input,
@@ -17,6 +18,8 @@ import { TurnoLaboral } from '@circadiano/domain';
 import { TarjetaComponent } from '../../../compartido/tarjeta/tarjeta.component';
 import { ProximoTurnoService } from './proximo-turno.service';
 import { EstadoVistaTurno } from './proximo-turno.models';
+import { environment } from '../../../../environments/environment';
+import { crearEnlaceWhatsAppDespachador, type EstadoEnlaceWhatsApp } from './whatsapp-despachador';
 
 @Component({
   selector: 'app-proximo-turno',
@@ -31,10 +34,20 @@ export class ProximoTurnoComponent implements OnInit {
   private readonly fb = inject(FormBuilder);
 
   readonly idTurno = input<string | null>(null);
+  /** La vista contenedora puede entregar datos reales cuando estén disponibles en su flujo. */
+  readonly salidaWhatsApp = input<string | null>(null);
+  readonly unidadWhatsApp = input<string | null>(null);
+  private readonly actualizarDatosWhatsApp = effect(() => {
+    const turno = this.turno();
+    this.salidaWhatsApp();
+    this.unidadWhatsApp();
+    if (turno) this.actualizarEnlaceWhatsApp(turno);
+  });
 
   readonly estadoVista = signal<EstadoVistaTurno>('cargando');
   readonly turno = signal<TurnoLaboral | null>(null);
   readonly guardando = signal<boolean>(false);
+  readonly enlaceWhatsApp = signal<EstadoEnlaceWhatsApp>({ url: null, motivo: 'salida_no_disponible' });
   readonly modoCorreccion = signal<boolean>(false);
   readonly solicitandoConfirmacionCorreccion = signal<boolean>(false);
   readonly mensajeExito = signal<string | null>(null);
@@ -62,6 +75,7 @@ export class ProximoTurnoComponent implements OnInit {
           return;
         }
         this.turno.set(t);
+        this.actualizarEnlaceWhatsApp(t);
         this.actualizarEstadoVistaSegunTurno(t);
       },
       error: () => {
@@ -188,6 +202,21 @@ export class ProximoTurnoComponent implements OnInit {
           this.mensajeError.set(msg);
         },
       });
+  }
+
+  private actualizarEnlaceWhatsApp(turno: TurnoLaboral): void {
+    this.enlaceWhatsApp.set(
+      crearEnlaceWhatsAppDespachador(environment.telefonoDespachador, {
+        salida: this.salidaWhatsApp() ?? this.identificarSalida(turno),
+        unidad: this.unidadWhatsApp(),
+      }),
+    );
+  }
+
+  private identificarSalida(turno: TurnoLaboral): string {
+    const fecha = turno.fecha.slice(0, 10);
+    const hora = this.extraerHoraHHmm(turno.inicioProgramado);
+    return fecha && hora ? `${fecha} ${hora}` : '';
   }
 
   private actualizarEstadoVistaSegunTurno(t: TurnoLaboral): void {

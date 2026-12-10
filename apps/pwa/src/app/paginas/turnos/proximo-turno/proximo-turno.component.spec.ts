@@ -3,6 +3,7 @@ import { of, throwError } from 'rxjs';
 import { TurnoLaboral } from '@circadiano/domain';
 import { ProximoTurnoComponent } from './proximo-turno.component';
 import { ProximoTurnoService } from './proximo-turno.service';
+import { environment } from '../../../../environments/environment';
 
 // Horas construidas en la zona del dispositivo: los tests no dependen del TZ de la máquina.
 const local = (d: number, h: number, m = 0) => new Date(2026, 9, d, h, m).toISOString();
@@ -59,6 +60,40 @@ describe('ProximoTurnoComponent (RF05)', () => {
     servicio.obtenerProximoTurno.mockReturnValue(throwError(() => new Error('red')));
     fixture.detectChanges();
     expect(component.estadoVista()).toBe('error');
+  });
+
+  it('muestra estado no disponible cuando falta salida, unidad o teléfono válido', () => {
+    fixture.detectChanges();
+    const pagina = fixture.nativeElement as HTMLElement;
+
+    expect(pagina.textContent).toContain('Contacto por WhatsApp no disponible.');
+    expect(pagina.querySelector('a[href^="https://wa.me/"]')).toBeNull();
+
+    fixture.componentRef.setInput('unidadWhatsApp', 'Bus 42');
+    fixture.detectChanges();
+    expect(pagina.textContent).toContain('Contacto por WhatsApp no disponible.');
+    expect(pagina.querySelector('a[href^="https://wa.me/"]')).toBeNull();
+  });
+
+  it('renderiza el enlace seguro al recibir salida, unidad y teléfono configurado', () => {
+    const environmentConfiguracion = environment as typeof environment & { telefonoDespachador: string };
+    const telefonoOriginal = environmentConfiguracion.telefonoDespachador;
+    environmentConfiguracion.telefonoDespachador = '51987654321';
+    try {
+      fixture.componentRef.setInput('salidaWhatsApp', 'Ica - Lima, 08:30');
+      fixture.componentRef.setInput('unidadWhatsApp', 'Bus 42');
+      fixture.detectChanges();
+
+      const enlace = (fixture.nativeElement as HTMLElement).querySelector<HTMLAnchorElement>('.btn-whatsapp');
+      expect(enlace?.href).toContain('https://wa.me/51987654321?text=');
+      expect(enlace?.target).toBe('_blank');
+      expect(enlace?.rel).toBe('noopener noreferrer');
+      const mensaje = new URL(enlace?.href ?? 'https://wa.me/').searchParams.get('text') ?? '';
+      expect(mensaje).toContain('Ica - Lima, 08:30');
+      expect(mensaje).toContain('Bus 42');
+    } finally {
+      environmentConfiguracion.telefonoDespachador = telefonoOriginal;
+    }
   });
 
   it('pasa el idTurno del enlace al servicio', () => {
