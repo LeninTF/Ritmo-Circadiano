@@ -70,6 +70,28 @@
     }
   }
 
+  .btn-whatsapp {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 48px;
+    width: 100%;
+    box-sizing: border-box;
+    background: var(--color-superficie-2);
+    color: var(--color-texto);
+    border-color: var(--color-borde);
+    text-align: center;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+  }
+
+  .aviso-whatsapp {
+    margin: 0;
+    color: var(--color-texto-2);
+    font-size: 0.875rem;
+    overflow-wrap: anywhere;
+  }
+
   .acciones-turno {
     display: flex;
     gap: 10px;
