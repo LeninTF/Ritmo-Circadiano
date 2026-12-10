@@ -60,6 +60,5 @@
   "108": "optimization",
   "109": "README.md",
   "127": "sync-queue.ts",
-  "129": "ngsw-config.spec.ts",
-  "130": "lww-policy.ts"
+  "129": "ngsw-config.spec.ts"
 }
