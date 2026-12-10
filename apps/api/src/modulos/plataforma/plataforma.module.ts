@@ -2,6 +2,8 @@ import { Module } from '@nestjs/common';
 import { APP_INTERCEPTOR } from '@nestjs/core';
 import { AreasController } from './areas/areas.controller';
 import { AreasService } from './areas/areas.service';
+import { AusenciasController } from './ausencias/ausencias.controller';
+import { AusenciasService } from './ausencias/ausencias.service';
 import { AuditInterceptor } from './auditoria/audit.interceptor';
 import { AuthModule } from './auth/auth.module';
 import { DespachoController } from './despacho/despacho.controller';
@@ -26,6 +28,7 @@ import { UsuariosService } from './usuarios/usuarios.service';
     UsuariosAdminController,
     ParametrosController,
     ExportacionController,
+    AusenciasController,
     DespachoController,
   ],
   providers: [
@@ -35,6 +38,7 @@ import { UsuariosService } from './usuarios/usuarios.service';
     ConsentimientoService,
     ConsentimientoVigenteGuard,
     ExportacionService,
+    AusenciasService,
     DespachoService,
     { provide: APP_INTERCEPTOR, useClass: AuditInterceptor },
   ],
